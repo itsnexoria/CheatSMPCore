@@ -1,0 +1,53 @@
+koth:
+  # moves between the hill and "/csm koth end"
+  moving: true
+  speed: 0.5
+  interval-minutes: 120   # 0 = manual only
+  min-players: 3
+  capture-seconds: 180
+  timeout-seconds: 900
+  reward: { money: 2500, commands: ["give {player} golden_apple 8"] }
+airdrops:
+  interval-minutes: 45
+  min-players: 2
+  world: world
+  center-x: 0
+  center-z: 0
+  min-radius: 300
+  max-radius: 2000
+  despawn-seconds: 900
+  rolls: 8
+  # MATERIAL:min:max:weight
+  loot:
+    - "GOLDEN_APPLE:2:8:20"
+    - "ENDER_PEARL:4:16:20"
+    - "EXPERIENCE_BOTTLE:16:48:20"
+    - "DIAMOND:3:12:15"
+    - "END_CRYSTAL:4:12:10"
+    - "OBSIDIAN:16:32:10"
+    - "TOTEM_OF_UNDYING:1:1:5"
+    - "NETHERITE_INGOT:1:2:3"
+    - "ELYTRA:1:1:1"
+boss:
+  interval-minutes: 180
+  min-players: 4
+  entity: WITHER_SKELETON
+  name: "<dark_red><bold>Anarchy Warlord"
+  health: 600
+  damage: 14
+  scale: 1.8
+  timeout-seconds: 900
+  # share of boss health a player must deal to be rewarded
+  min-damage-percent: 5
+  reward: { money: 1000, commands: [] }
+  top-damager-reward: { money: 3000, commands: ["give {player} netherite_ingot 1"] }
+bloodmoon:
+  interval-minutes: 240
+  min-players: 4
+  duration-seconds: 600
+  kill-bonus: 500
+contest:
+  interval-minutes: 90
+  min-players: 3
+  duration-seconds: 600
+  rewards: [3000, 1500, 500]

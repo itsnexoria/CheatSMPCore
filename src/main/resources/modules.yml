@@ -1,0 +1,16 @@
+# false disables the feature (use when another plugin does the same job). /csm reload applies it,
+# except placeholders, which needs a restart.
+combat: true
+bounties: true
+stats: true
+killstreaks: true
+raids: true
+reputation: true
+gui: true
+protection: true
+zones: true
+koth: true
+airdrops: true
+boss: true
+discord: true
+placeholders: true

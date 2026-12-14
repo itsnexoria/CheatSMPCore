@@ -1,0 +1,11 @@
+debug: false
+save-interval-seconds: 120
+leaderboard-refresh-seconds: 60
+leaderboard-size: 10
+discord-announcements: true
+rules:
+  - "<gray>Anarchy: raiding and betrayal are allowed."
+  - "<gray>Hacked clients are allowed. Crashing, duping and lag machines are not."
+# SQLite only (use mysqldump for MySQL)
+backup-interval-hours: 6
+backup-keep: 10

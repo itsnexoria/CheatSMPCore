@@ -1,0 +1,4 @@
+# stop combat-tagged players entering safe zones
+block-tagged-entry: true
+# extra money for a counted kill inside a pvp zone
+pvp-kill-money: 100

@@ -1,0 +1,10 @@
+# type: sqlite or mysql (restart required)
+type: sqlite
+sqlite-file: data.db
+mysql:
+  host: localhost
+  port: 3306
+  database: cheatsmp
+  username: root
+  password: ""
+  use-ssl: false

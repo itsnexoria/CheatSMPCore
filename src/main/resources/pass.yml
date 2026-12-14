@@ -1,0 +1,26 @@
+# Season battle pass, fed by completed quests. Progress resets when a season ends.
+xp-per-tier: 500
+daily-quest-xp: 100
+weekly-quest-xp: 400
+# each tier: money and/or console commands ({player} is replaced)
+tiers:
+  1:  { money: 250 }
+  2:  { commands: ["give {player} experience_bottle 16"] }
+  3:  { money: 500 }
+  4:  { commands: ["give {player} golden_apple 4"] }
+  5:  { money: 1000 }
+  6:  { commands: ["give {player} ender_pearl 8"] }
+  7:  { money: 1000 }
+  8:  { commands: ["give {player} diamond 8"] }
+  9:  { money: 1500 }
+  10: { money: 2500, commands: ["give {player} totem_of_undying 1"] }
+  11: { money: 1500 }
+  12: { commands: ["give {player} golden_apple 8"] }
+  13: { money: 2000 }
+  14: { commands: ["give {player} diamond 16"] }
+  15: { money: 3000 }
+  16: { commands: ["give {player} experience_bottle 64"] }
+  17: { money: 3000 }
+  18: { commands: ["give {player} netherite_ingot 1"] }
+  19: { money: 4000 }
+  20: { money: 7500, commands: ["give {player} elytra 1"] }

@@ -1,0 +1,10 @@
+titles: { main: "<dark_red>CheatSMP", bounties: "<dark_red>Bounties", leaderboards: "<dark_red>Leaderboards", reputation: "<dark_red>Reputation" }
+items:
+  profile:     { slot: 10, material: PLAYER_HEAD,   name: "<gold>Profile",      lore: ["<gray>Bounty on you: <white><bounty>"] }
+  statistics:  { slot: 11, material: DIAMOND_SWORD, name: "<red>Statistics",    lore: ["<gray>K <white><kills> <gray>D <white><deaths> <gray>K/D <white><kdr>"] }
+  bounties:    { slot: 12, material: GOLD_INGOT,    name: "<yellow>Bounties",   lore: ["<gray>View active bounties"] }
+  leaderboards: { slot: 14, material: BEACON,       name: "<aqua>Leaderboards", lore: ["<gray>Server rankings"] }
+  reputation:  { slot: 15, material: NETHER_STAR,   name: "<light_purple>Reputation", lore: ["<gray>Your standing"] }
+  help:        { slot: 16, material: BOOK,          name: "<green>Help",        lore: ["<gray>Commands and rules"] }
+filler: GRAY_STAINED_GLASS_PANE
+events-item: { slot: 4, material: DRAGON_HEAD, name: "<gold>Events", lore: ["<gray>Click for event status"] }

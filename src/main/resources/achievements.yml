@@ -1,0 +1,8 @@
+# stat is any leaderboard type; an unlocked achievement can be worn with /title
+first-blood: { stat: kills,    value: 1,     title: "<red>Blooded",     money: 100 }
+slayer:      { stat: kills,    value: 100,   title: "<dark_red>Slayer", money: 5000 }
+hunter:      { stat: hunter,   value: 500,   title: "<red>Hunter",      money: 2000 }
+raider:      { stat: raider,   value: 500,   title: "<gold>Raider",     money: 2000 }
+tycoon:      { stat: tycoon,   value: 1000,  title: "<green>Tycoon",    money: 0 }
+grinder:     { stat: grinder,  value: 1000,  title: "<aqua>Grinder",    money: 2000 }
+survivor:    { stat: survivor, value: 500,   title: "<yellow>Survivor", money: 2000 }

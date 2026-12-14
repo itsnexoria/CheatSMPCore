@@ -1,0 +1,44 @@
+assists:
+  # "top-damage" or "last-hit" gets the kill
+  kill-credit: top-damage
+  min-damage-percent: 20
+  window-seconds: 30
+  money: 50
+# 0 = use the logout punishment in combat.yml instead
+combat-log-npc-seconds: 30
+disable-crystal-damage: true
+# respawn anchors and beds
+disable-anchor-damage: true
+cooldowns:
+  only-in-combat: true
+  ender-pearl-seconds: 15
+  golden-apple-seconds: 10
+  enchanted-apple-seconds: 60
+  totem-seconds: 30
+duels:
+  max-wager: 100000
+  timeout-seconds: 300
+  tax-percent: 5
+gambling:
+  minimum: 100
+  maximum: 100000
+  tax-percent: 5
+  jackpot-interval-minutes: 30
+sinks:
+  bounty-tax-percent: 5
+  teleport-fee: 50
+  teleport-commands: [home, spawn, tpa, tpahere, tpaccept, warp, back, rtp, wild]
+season:
+  # boards that pay the top three when staff end a season
+  boards: [kills, mined, raids]
+  rewards: [10000, 5000, 2500]
+limits:
+  redstone-updates-per-chunk-per-second: 300
+  entities-per-chunk: 60
+  tile-entities-per-chunk:
+    HOPPER: 32
+    PISTON: 48
+    STICKY_PISTON: 48
+    OBSERVER: 48
+    DISPENSER: 32
+    DROPPER: 32

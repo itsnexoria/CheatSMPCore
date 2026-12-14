@@ -1,0 +1,14 @@
+duration-seconds: 20
+block-teleport: true
+allow-ender-pearl: true
+allow-chorus-fruit: false
+block-portals: false
+blocked-commands: [home, spawn, tpa, tpahere, tpaccept, tpyes, warp, back, rtp, wild, tp]
+logout:
+  # kill | none
+  punishment: kill
+  punish-timeout: true
+  punish-kick: false
+  # console commands, {player} is replaced
+  commands: []
+block-elytra: true

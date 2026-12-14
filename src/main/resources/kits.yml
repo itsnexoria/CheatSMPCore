@@ -1,0 +1,10 @@
+# items: MATERIAL or MATERIAL:amount. armor: helmet, chestplate, leggings, boots.
+kits:
+  classic:
+    armor: [IRON_HELMET, IRON_CHESTPLATE, IRON_LEGGINGS, IRON_BOOTS]
+    items: [IRON_SWORD, BOW, "ARROW:16", "COOKED_BEEF:16", "GOLDEN_APPLE:2"]
+    offhand: SHIELD
+  diamond:
+    armor: [DIAMOND_HELMET, DIAMOND_CHESTPLATE, DIAMOND_LEGGINGS, DIAMOND_BOOTS]
+    items: [DIAMOND_SWORD, DIAMOND_AXE, "GOLDEN_APPLE:6", "ENDER_PEARL:4", "COOKED_BEEF:16"]
+    offhand: SHIELD

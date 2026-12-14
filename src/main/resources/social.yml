@@ -1,0 +1,20 @@
+orders:
+  max-per-player: 5
+  max-amount: 2304
+  tax-percent: 5
+market:
+  # price multiplier moves this much per item traded and drifts back every minute
+  step-per-item: 0.001
+  recovery-per-minute: 0.01
+  min-multiplier: 0.5
+  max-multiplier: 1.5
+team:
+  xp: { KILL: 50, MINE: 1, BOSS: 100, KOTH: 150, AIRDROP: 25, DUEL: 20 }
+recruit:
+  # new players have this long (playtime) to name their recruiter
+  claim-within-minutes: 60
+  # both are paid once the new player has this much playtime
+  required-minutes: 120
+  recruiter-money: 2000
+  recruit-money: 1000
+  max-recruits: 10

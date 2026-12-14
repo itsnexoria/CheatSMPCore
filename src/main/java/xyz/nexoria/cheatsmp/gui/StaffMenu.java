@@ -1,0 +1,112 @@
+package xyz.nexoria.cheatsmp.gui;
+
+import net.kyori.adventure.text.Component;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.SkullMeta;
+import org.jetbrains.annotations.NotNull;
+import xyz.nexoria.cheatsmp.CheatSMPPlugin;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/** Buttons run the normal commands, so every permission check still applies. */
+public final class StaffMenu implements Listener {
+    private static final class Menu implements InventoryHolder {
+        final Map<Integer, Runnable> actions = new HashMap<>();
+        Inventory inventory;
+        @Override public @NotNull Inventory getInventory() { return inventory; }
+    }
+
+    private final CheatSMPPlugin plugin;
+
+    public StaffMenu(CheatSMPPlugin plugin) {
+        this.plugin = plugin;
+    }
+
+    private Menu create(String title, int size) {
+        Menu menu = new Menu();
+        menu.inventory = Bukkit.createInventory(menu, size, Component.text(title));
+        return menu;
+    }
+
+    private void button(Menu menu, int slot, ItemStack stack, String name, Runnable action) {
+        var meta = stack.getItemMeta();
+        meta.displayName(Component.text(name));
+        stack.setItemMeta(meta);
+        menu.inventory.setItem(slot, stack);
+        menu.actions.put(slot, action);
+    }
+
+    public void open(Player staff, int page) {
+        Menu menu = create("Staff: players", 54);
+        List<? extends Player> online = Bukkit.getOnlinePlayers().stream().toList();
+        for (int i = 0; i < 45 && page * 45 + i < online.size(); i++) {
+            Player target = online.get(page * 45 + i);
+            ItemStack head = new ItemStack(Material.PLAYER_HEAD);
+            if (head.getItemMeta() instanceof SkullMeta skull) {
+                skull.setOwningPlayer(target);
+                head.setItemMeta(skull);
+            }
+            button(menu, i, head, target.getName(), () -> player(staff, target.getName()));
+        }
+        if (page > 0) button(menu, 45, new ItemStack(Material.ARROW), "Previous", () -> open(staff, page - 1));
+        if ((page + 1) * 45 < online.size()) button(menu, 53, new ItemStack(Material.ARROW), "Next", () -> open(staff, page + 1));
+        button(menu, 49, new ItemStack(Material.BOOK), "Reports", () -> run(staff, "cheatsmpcore:csm reports"));
+        staff.openInventory(menu.inventory);
+    }
+
+    private void player(Player staff, String name) {
+        Menu menu = create("Staff: " + name, 27);
+        String[][] actions = {
+                {"PAPER", "Warn", "warn %s Staff warning"}, {"STRING", "Mute 1 hour", "mute %s 1h Muted by staff"},
+                {"COBWEB", "Mute 1 day", "mute %s 1d Muted by staff"}, {"IRON_BARS", "Ban 1 day", "ban %s 1d Banned by staff"},
+                {"BEDROCK", "Ban permanently", "ban %s perm Banned by staff"}, {"BOOK", "History", "history %s"},
+                {"PACKED_ICE", "Freeze / unfreeze", "freeze %s"}, {"CHEST", "Saved deaths", "csm rollback %s"},
+                {"MILK_BUCKET", "Unmute", "unmute %s"}};
+        int slot = 9;
+        for (String[] a : actions) {
+            String command = "cheatsmpcore:" + a[2].formatted(name);
+            // a permanent ban needs a second click on a confirm button
+            Runnable action = a[1].equals("Ban permanently") ? () -> confirm(staff, command) : () -> run(staff, command);
+            button(menu, slot++, new ItemStack(Material.valueOf(a[0])), a[1], action);
+        }
+        button(menu, 22, new ItemStack(Material.BARRIER), "Back", () -> open(staff, 0));
+        staff.openInventory(menu.inventory);
+    }
+
+    private void confirm(Player staff, String command) {
+        Menu menu = create("Confirm permanent ban", 9);
+        button(menu, 2, new ItemStack(Material.RED_WOOL), "Confirm", () -> run(staff, command));
+        button(menu, 6, new ItemStack(Material.LIME_WOOL), "Cancel", staff::closeInventory);
+        staff.openInventory(menu.inventory);
+    }
+
+    private void run(Player staff, String command) {
+        staff.closeInventory();
+        staff.performCommand(command);
+    }
+
+    @EventHandler
+    public void onClick(InventoryClickEvent e) {
+        if (!(e.getView().getTopInventory().getHolder(false) instanceof Menu menu)) return;
+        e.setCancelled(true);
+        Player p = (Player) e.getWhoClicked();
+        Runnable action = e.getClickedInventory() == e.getView().getTopInventory() ? menu.actions.get(e.getSlot()) : null;
+        if (action != null && p.hasPermission("cheatsmp.admin.staffgui")) Bukkit.getScheduler().runTask(plugin, action);
+    }
+
+    @EventHandler
+    public void onDrag(InventoryDragEvent e) {
+        if (e.getView().getTopInventory().getHolder(false) instanceof Menu) e.setCancelled(true);
+    }
+}

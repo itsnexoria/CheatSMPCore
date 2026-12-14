@@ -1,0 +1,112 @@
+name: CheatSMPCore
+version: '${version}'
+main: xyz.nexoria.cheatsmp.CheatSMPPlugin
+api-version: '1.21'
+author: Nexoria Network
+softdepend: [Vault, PlaceholderAPI, LuckPerms, DiscordSRV, Essentials]
+libraries:
+  - org.xerial:sqlite-jdbc:3.47.1.0
+  - com.mysql:mysql-connector-j:9.1.0
+commands:
+  cheatsmp: { description: Main menu }
+  bounty: { description: Bounties, usage: "/bounty [set <player> <amount>|top|list]" }
+  stats: { description: Player statistics, usage: "/stats [player]" }
+  leaderboard: { description: Leaderboards, usage: "/leaderboard <type>", aliases: [lb] }
+  top: { description: Leaderboard menu, aliases: [csmtop] }
+  csm: { description: Admin tools }
+  pass: { description: Battle pass }
+  mute: { description: Mute a player }
+  unmute: { description: Unmute }
+  warn: { description: Warn a player }
+  ban: { description: Ban a player }
+  unban: { description: Unban }
+  history: { description: Punishment history }
+  staff: { description: Staff menu }
+  order: { description: Buy orders }
+  recruit: { description: Name who invited you }
+  shop: { description: Server shop }
+  sell: { description: Sell held item type }
+  team: { description: Teams }
+  tc: { description: Team chat }
+  home: { description: Go home }
+  sethome: { description: Set a home }
+  delhome: { description: Delete a home }
+  tpa: { description: Teleport request }
+  tpaccept: { description: Accept teleport }
+  tpadeny: { description: Deny teleport }
+  rtp: { description: Random teleport }
+  vanish: { description: Staff vanish }
+  freeze: { description: Freeze a player }
+  report: { description: Report a player }
+  sb: { description: Toggle sidebar }
+  killeffect: { description: Kill effect }
+  track: { description: Track a bounty }
+  duel: { description: 1v1 duels }
+  coinflip: { description: Coinflips, aliases: [cf] }
+  jackpot: { description: Jackpot }
+  ally: { description: Allies }
+  quests: { description: Daily and weekly quests }
+  title: { description: Choose a title }
+  season: { description: Season info }
+  pvp: { description: End newbie protection, usage: "/pvp on" }
+  events: { description: Event status }
+permissions:
+  cheatsmp.use: { default: true }
+  cheatsmp.bounty.set: { default: true }
+  cheatsmp.combat.bypass: { default: false }
+  cheatsmp.admin:
+    default: op
+    children:
+      cheatsmp.admin.reload: true
+      cheatsmp.admin.info: true
+      cheatsmp.admin.debug: true
+      cheatsmp.admin.resetstats: true
+      cheatsmp.admin.bounty: true
+      cheatsmp.admin.lookup: true
+      cheatsmp.admin.raids: true
+      cheatsmp.admin.mute: true
+      cheatsmp.admin.warn: true
+      cheatsmp.admin.ban: true
+      cheatsmp.admin.history: true
+      cheatsmp.admin.staffgui: true
+      cheatsmp.admin.kits: true
+      cheatsmp.admin.vanish: true
+      cheatsmp.admin.freeze: true
+      cheatsmp.admin.reports: true
+      cheatsmp.admin.rollback: true
+      cheatsmp.admin.config: true
+      cheatsmp.admin.holograms: true
+      cheatsmp.admin.seasons: true
+      cheatsmp.admin.zones: true
+      cheatsmp.admin.events: true
+      cheatsmp.admin.combat: true
+      cheatsmp.admin.alts: true
+      cheatsmp.admin.backup: true
+      cheatsmp.admin.alerts: true
+  cheatsmp.admin.reload: { default: op }
+  cheatsmp.admin.info: { default: op }
+  cheatsmp.admin.debug: { default: op }
+  cheatsmp.admin.resetstats: { default: op }
+  cheatsmp.admin.bounty: { default: op }
+  cheatsmp.admin.lookup: { default: op }
+  cheatsmp.admin.raids: { default: op }
+  cheatsmp.admin.zones: { default: op }
+  cheatsmp.admin.events: { default: op }
+  cheatsmp.admin.combat: { default: op }
+  cheatsmp.admin.alts: { default: op }
+  cheatsmp.admin.backup: { default: op }
+  cheatsmp.admin.alerts: { default: op }
+  cheatsmp.admin.config: { default: op }
+  cheatsmp.admin.holograms: { default: op }
+  cheatsmp.admin.seasons: { default: op }
+  cheatsmp.admin.vanish: { default: op }
+  cheatsmp.admin.freeze: { default: op }
+  cheatsmp.admin.reports: { default: op }
+  cheatsmp.admin.rollback: { default: op }
+  cheatsmp.admin.mute: { default: op }
+  cheatsmp.admin.warn: { default: op }
+  cheatsmp.admin.ban: { default: op }
+  cheatsmp.admin.history: { default: op }
+  cheatsmp.admin.staffgui: { default: op }
+  cheatsmp.admin.kits: { default: op }
+  cheatsmp.admin.exempt: { default: op }

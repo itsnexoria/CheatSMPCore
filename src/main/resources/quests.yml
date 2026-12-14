@@ -1,0 +1,9 @@
+# type: KILL, MINE, BOSS, KOTH, AIRDROP, DUEL
+daily:
+  miner:  { name: "Mine 500 blocks", type: MINE, amount: 500, money: 500 }
+  hunter: { name: "Kill 3 players",  type: KILL, amount: 3,   money: 1000 }
+  drop:   { name: "Loot an airdrop", type: AIRDROP, amount: 1, money: 750 }
+weekly:
+  warlord: { name: "Help kill 3 bosses", type: BOSS, amount: 3,  money: 5000 }
+  king:    { name: "Win 2 KOTHs",        type: KOTH, amount: 2,  money: 5000 }
+  duelist: { name: "Win 10 duels",       type: DUEL, amount: 10, money: 4000 }

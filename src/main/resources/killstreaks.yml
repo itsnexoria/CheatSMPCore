@@ -1,0 +1,12 @@
+broadcast-from: 5
+broadcast-every: 5
+milestones:
+  5:
+    money: 500
+    commands: []
+  10:
+    money: 1500
+    commands: ["give {player} golden_apple 4"]
+  25:
+    money: 5000
+    commands: []

@@ -1,0 +1,6 @@
+minimum: 100
+maximum: 1000000
+cooldown-seconds: 30
+# A repeat kill of the same victim inside this window gives no stats, streak, reward or bounty
+repeat-kill-cooldown-seconds: 1800
+block-same-ip: true

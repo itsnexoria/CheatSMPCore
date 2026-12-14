@@ -1,0 +1,19 @@
+travel:
+  warmup-seconds: 3
+  max-homes: 3
+  rtp-radius: 3000
+  rtp-cooldown-seconds: 120
+teams:
+  max-size: 8
+scoreboard:
+  title: "<dark_red><bold>CheatSMP"
+  lines:
+    - "<gray>Money <white><money>"
+    - "<gray>Kills <white><kills>"
+    - "<gray>Deaths <white><deaths>"
+    - "<gray>Streak <white><streak>"
+    - "<gray>Bounty <white><bounty>"
+login-streak: { money: 100, max-multiplier: 7 }
+tracker: { fee: 250, minutes: 5 }
+report-cooldown-seconds: 60
+rollback-keep-days: 14

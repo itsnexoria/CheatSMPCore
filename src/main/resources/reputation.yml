@@ -1,0 +1,14 @@
+# score = value * weight
+categories:
+  hunter:   { name: "<red>Hunter",   kill-weight: 10, bounty-weight: 25 }
+  raider:   { name: "<gold>Raider",  weight: 50 }
+  tycoon:   { name: "<green>Tycoon", weight: 0.01 }
+  grinder:  { name: "<aqua>Grinder", weight: 0.1 }
+  survivor: { name: "<yellow>Survivor", weight: 0.02 }
+raids:
+  # player-placed blocks broken or containers opened, per owner and area
+  threshold: 25
+  container-score: 5
+  window-seconds: 600
+  area-radius: 48
+  log-retention-days: 30

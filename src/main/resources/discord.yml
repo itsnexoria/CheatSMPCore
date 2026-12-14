@@ -1,0 +1,3 @@
+# Discord channel webhook URL; keep it private. Empty = use DiscordSRV if installed.
+webhook-url: ""
+username: CheatSMP
