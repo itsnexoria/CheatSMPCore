@@ -3,12 +3,13 @@ version: '${version}'
 main: xyz.nexoria.cheatsmp.CheatSMPPlugin
 api-version: '1.21'
 author: Nexoria Network
-softdepend: [Vault, PlaceholderAPI, LuckPerms, DiscordSRV, Essentials]
+softdepend: [Vault, PlaceholderAPI, LuckPerms, DiscordSRV, Essentials, EconomyShopGUI, BetterRTP, ControlBans, PlayerKits2, CrazyAuctions]
 libraries:
   - org.xerial:sqlite-jdbc:3.47.1.0
   - com.mysql:mysql-connector-j:9.1.0
 commands:
   cheatsmp: { description: Main menu }
+  menu: { description: Main menu }
   bounty: { description: Bounties, usage: "/bounty [set <player> <amount>|top|list]" }
   stats: { description: Player statistics, usage: "/stats [player]" }
   leaderboard: { description: Leaderboards, usage: "/leaderboard <type>", aliases: [lb] }

@@ -1,7 +1,10 @@
 # Every name each command answers to. Add names to create aliases, remove the original to rename it
 # or to leave that name to another plugin. Disabled modules (modules.yml) free their names automatically.
-# /cheatsmpcore:<command> always works for enabled modules. Apply with /csm reload.
+# A name another plugin already uses is left to that plugin (ours stays at /cheatsmpcore:<command>);
+# write it as "!shop" to take it over anyway. /cheatsmpcore:<command> always works for enabled modules.
+# Apply with /csm reload.
 cheatsmp: [cheatsmp]
+menu: [menu]
 bounty: [bounty]
 stats: [stats]
 leaderboard: [leaderboard, lb]

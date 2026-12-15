@@ -36,7 +36,7 @@ public final class Commands implements TabExecutor {
         }
         if (!s.hasPermission("cheatsmp.use")) return send(s, "no-permission");
         String module = switch (name) {
-            case "cheatsmp", "top" -> "gui";
+            case "cheatsmp", "menu", "top" -> "gui";
             case "bounty" -> "bounties";
             case "stats", "leaderboard", "leaderboards" -> "stats";
             case "pvp" -> "protection";
@@ -51,7 +51,7 @@ public final class Commands implements TabExecutor {
             case "events" -> {
                 if (s instanceof Player p && plugin.enabled("gui")) plugin.hub.events(p); else plugin.events.status(s);
             }
-            case "cheatsmp" -> {
+            case "cheatsmp", "menu" -> {
                 if (s instanceof Player p) plugin.menus.main(p); else send(s, "players-only");
             }
             case "bounty" -> bounty(s, a);
@@ -130,6 +130,10 @@ public final class Commands implements TabExecutor {
     }
 
     private void admin(CommandSender s, String[] a) {
+        if (a.length == 0 && s instanceof Player p && s.hasPermission("cheatsmp.admin.config")) {
+            plugin.configMenu.open(p);
+            return;
+        }
         String sub = a.length == 0 ? "info" : a[0].toLowerCase(Locale.ROOT);
         if (WorldCommands.NODES.containsKey(sub)) {
             if (s.hasPermission("cheatsmp.admin." + WorldCommands.NODES.get(sub))) world.run(s, a);

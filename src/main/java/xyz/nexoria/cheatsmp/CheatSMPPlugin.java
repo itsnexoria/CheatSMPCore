@@ -145,7 +145,7 @@ public final class CheatSMPPlugin extends JavaPlugin {
             Bukkit.getPluginManager().registerEvents(l, this);
         }
         Commands commands = new Commands(this);
-        for (String name : new String[]{"cheatsmp", "bounty", "stats", "leaderboard", "leaderboards", "top", "csm", "pvp", "events"}) {
+        for (String name : new String[]{"cheatsmp", "menu", "bounty", "stats", "leaderboard", "leaderboards", "top", "csm", "pvp", "events"}) {
             var command = getCommand(name);
             command.setExecutor(commands);
             command.setTabCompleter(commands);

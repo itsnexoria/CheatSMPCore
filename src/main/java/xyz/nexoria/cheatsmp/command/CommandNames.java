@@ -17,7 +17,7 @@ public final class CommandNames {
 
     private static String module(String command) {
         return switch (command) {
-            case "cheatsmp", "top" -> "gui";
+            case "cheatsmp", "menu", "top" -> "gui";
             case "bounty" -> "bounties";
             case "stats", "leaderboard", "leaderboards" -> "stats";
             case "pvp" -> "protection";
@@ -30,22 +30,46 @@ public final class CommandNames {
     }
 
     private static List<String> all() {
-        List<String> names = new ArrayList<>(List.of("cheatsmp", "bounty", "stats", "leaderboard", "leaderboards", "top", "csm", "pvp", "events"));
+        List<String> names = new ArrayList<>(List.of("cheatsmp", "menu", "bounty", "stats", "leaderboard", "leaderboards", "top", "csm", "pvp", "events"));
         names.addAll(PlayerCommands.NAMES);
         names.addAll(ExtraCommands.NAMES);
         names.addAll(ModCommands.NAMES);
         return names;
     }
 
+    private static final Set<String> VANILLA = Set.of("minecraft", "bukkit", "spigot", "paper");
+
+    private static boolean ours(CheatSMPPlugin plugin, Command c) {
+        return c instanceof PluginCommand pc && pc.getPlugin() == plugin;
+    }
+
+    /** Server-provided commands (vanilla, Bukkit, Paper) do not count as another plugin's. */
+    private static boolean builtIn(Command c) {
+        String type = c.getClass().getName();
+        return type.startsWith("org.bukkit.") || type.startsWith("io.papermc.") || type.startsWith("net.minecraft.")
+                || type.startsWith("org.spigotmc.") || type.startsWith("com.destroystokyo.");
+    }
+
+    /** Another plugin's command for this name, found through its own plugin:name entry. */
+    private static Command other(CheatSMPPlugin plugin, Map<String, Command> known, String label) {
+        return known.entrySet().stream()
+                .filter(e -> {
+                    int i = e.getKey().indexOf(':');
+                    return i > 0 && e.getKey().substring(i + 1).equals(label)
+                            && !VANILLA.contains(e.getKey().substring(0, i)) && !ours(plugin, e.getValue());
+                })
+                .sorted(Map.Entry.comparingByKey())
+                .map(Map.Entry::getValue).findFirst().orElse(null);
+    }
+
     public static void apply(CheatSMPPlugin plugin) {
-        var map = Bukkit.getCommandMap();
-        Map<String, Command> known = map.getKnownCommands();
+        Map<String, Command> known = Bukkit.getCommandMap().getKnownCommands();
         String prefix = plugin.getName().toLowerCase(Locale.ROOT) + ":";
 
         // drop every name we currently hold
         Set<String> freed = new HashSet<>();
         for (String label : List.copyOf(known.keySet())) {
-            if (known.get(label) instanceof PluginCommand c && c.getPlugin() == plugin) {
+            if (ours(plugin, known.get(label))) {
                 known.remove(label);
                 freed.add(label);
             }
@@ -53,29 +77,43 @@ public final class CommandNames {
         for (String name : all()) {
             PluginCommand command = plugin.getCommand(name);
             String module = module(name);
-            // csm always stays, or nothing could be turned back on
             if (command == null || (module != null && !plugin.enabled(module))) continue;
             known.put(prefix + name, command);
             List<String> labels = new ArrayList<>(plugin.cfg("aliases").contains(name)
                     ? plugin.cfg("aliases").getStringList(name) : List.of(name));
-            if (name.equals("csm") && !labels.contains(name)) labels.add(name);
+            // csm always stays, or nothing could be turned back on
+            if (name.equals("csm") && !labels.contains(name) && !labels.contains("!" + name)) labels.add("!" + name);
             for (String raw : labels) {
-                String label = raw.toLowerCase(Locale.ROOT).trim();
+                String text = raw.toLowerCase(Locale.ROOT).trim();
+                boolean force = text.startsWith("!") || name.equals("csm");
+                String label = text.startsWith("!") ? text.substring(1).trim() : text;
                 if (label.isEmpty() || label.contains(" ") || label.contains(":")) continue;
                 freed.add(label);
                 Command current = known.get(label);
-                // an alias never steals another plugin's primary command; the command's own name does
-                if (current == null || label.equals(name)) known.put(label, command);
-                else plugin.getLogger().warning("/" + label + " is already used, not added for /" + name);
+                boolean used = (current != null && !builtIn(current)) || other(plugin, known, label) != null;
+                if (used && !force) {
+                    plugin.getLogger().info("/" + label + " belongs to another plugin, so /" + name
+                            + " stays at /" + prefix + name + " (write \"!" + label + "\" in aliases.yml to take it over)");
+                } else {
+                    known.put(label, command);
+                }
             }
         }
-        // give unclaimed names to other plugins
+        // give unclaimed names back to other plugins
         for (String label : freed) {
             if (known.containsKey(label) || label.contains(":")) continue;
-            List.copyOf(known.keySet()).stream()
-                    .filter(key -> key.endsWith(":" + label) && !key.startsWith(prefix))
-                    .sorted().findFirst()
-                    .ifPresent(key -> known.put(label, known.get(key)));
+            Command theirs = other(plugin, known, label);
+            if (theirs != null) known.put(label, theirs);
+        }
+        sync();
+    }
+
+    /** Rebuilds the server's command tree from the map, or players keep the old names. */
+    private static void sync() {
+        try {
+            Bukkit.getServer().getClass().getMethod("syncCommands").invoke(Bukkit.getServer());
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            // not a CraftServer; updateCommands below is the best that can be done
         }
         Bukkit.getOnlinePlayers().forEach(Player::updateCommands);
     }
