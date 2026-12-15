@@ -38,7 +38,7 @@ public final class Commands implements TabExecutor {
         String module = switch (name) {
             case "cheatsmp", "top" -> "gui";
             case "bounty" -> "bounties";
-            case "stats", "leaderboard" -> "stats";
+            case "stats", "leaderboard", "leaderboards" -> "stats";
             case "pvp" -> "protection";
             default -> null;
         };
@@ -48,17 +48,23 @@ public final class Commands implements TabExecutor {
                 if (s instanceof Player p && a.length == 1 && a[0].equalsIgnoreCase("on")) plugin.protection.end(p);
                 else s.sendMessage(Component.text("/pvp on"));
             }
-            case "events" -> plugin.events.status(s);
+            case "events" -> {
+                if (s instanceof Player p && plugin.enabled("gui")) plugin.hub.events(p); else plugin.events.status(s);
+            }
             case "cheatsmp" -> {
                 if (s instanceof Player p) plugin.menus.main(p); else send(s, "players-only");
             }
             case "bounty" -> bounty(s, a);
             case "stats" -> {
                 if (a.length == 0 && !(s instanceof Player)) return send(s, "players-only");
-                stats(s, a.length > 0 ? a[0] : s.getName());
+                String who = a.length > 0 ? a[0] : s.getName();
+                if (s instanceof Player p && plugin.enabled("gui")) plugin.statsMenus.stats(p, who); else stats(s, who);
             }
             case "top" -> {
-                if (s instanceof Player p) plugin.menus.boards(p); else send(s, "players-only");
+                if (s instanceof Player p) plugin.statsMenus.leaderboards(p); else send(s, "players-only");
+            }
+            case "leaderboards" -> {
+                if (s instanceof Player p) plugin.statsMenus.leaderboards(p); else send(s, "players-only");
             }
             case "leaderboard" -> {
                 Board board = a.length > 0 ? Board.parse(a[0]) : null;
@@ -214,7 +220,7 @@ public final class Commands implements TabExecutor {
                 case "bounty" -> List.of("set", "top", "list");
                 case "leaderboard" -> boardIds();
                 case "pvp" -> List.of("on");
-                case "events" -> List.of();
+                case "events", "leaderboards" -> List.of();
                 case "csm" -> s.hasPermission("cheatsmp.admin")
                         ? Stream.concat(Stream.of("reload", "info", "debug", "resetstats", "bounty", "lookup", "raids"), WorldCommands.names().stream()).toList() : List.of();
                 case "stats" -> null;

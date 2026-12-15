@@ -41,7 +41,7 @@ public final class OrderMenu implements Listener {
     public void open(Player p, String search) {
         Menu menu = new Menu();
         menu.search = search.toUpperCase(Locale.ROOT);
-        menu.inventory = Bukkit.createInventory(menu, 54, Component.text("Buy orders"));
+        menu.inventory = Bukkit.createInventory(menu, 54, Gui.title(plugin, "Buy orders"));
         draw(p, menu);
         p.openInventory(menu.inventory);
     }
@@ -75,15 +75,11 @@ public final class OrderMenu implements Listener {
         menu.inventory.setItem(48, item(Material.HOPPER, "Sort: " + menu.sort, List.of()));
         menu.inventory.setItem(50, item(Material.COMPASS, "Filter: " + menu.filter, List.of("Search: /order search <item>")));
         menu.inventory.setItem(53, item(Material.ARROW, "Next", List.of()));
+        Gui.frame(plugin, menu.inventory, 45, 54);
     }
 
     private static ItemStack item(Material material, String name, List<String> lines) {
-        ItemStack stack = new ItemStack(material);
-        var meta = stack.getItemMeta();
-        meta.displayName(Component.text(name));
-        meta.lore(lines.stream().map(Component::text).toList());
-        stack.setItemMeta(meta);
-        return stack;
+        return Gui.icon(material, "<gold>" + name, lines.toArray(String[]::new));
     }
 
     @EventHandler

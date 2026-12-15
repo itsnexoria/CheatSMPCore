@@ -42,6 +42,20 @@ public final class TeamModule implements Listener {
                 .get(10, TimeUnit.SECONDS).forEach(row -> members.put(UUID.fromString(row[0]), row[1]));
     }
 
+    public boolean isOwner(UUID id) {
+        String name = members.get(id);
+        return name != null && teams.get(name).owner.equals(id);
+    }
+
+    public List<String> invites(UUID id) {
+        return List.copyOf(invites.getOrDefault(id, Set.of()));
+    }
+
+    public List<String> memberNames(String team) {
+        return members.entrySet().stream().filter(e -> e.getValue().equals(team))
+                .map(e -> Bukkit.getOfflinePlayer(e.getKey()).getName()).filter(Objects::nonNull).sorted().toList();
+    }
+
     public String of(UUID id) {
         return members.get(id);
     }

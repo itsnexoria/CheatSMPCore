@@ -10,6 +10,9 @@ import xyz.nexoria.cheatsmp.command.Commands;
 import xyz.nexoria.cheatsmp.data.Database;
 import xyz.nexoria.cheatsmp.data.DataManager;
 import xyz.nexoria.cheatsmp.gui.ConfigMenu;
+import xyz.nexoria.cheatsmp.gui.Gui;
+import xyz.nexoria.cheatsmp.gui.Hub;
+import xyz.nexoria.cheatsmp.gui.StatsMenus;
 import xyz.nexoria.cheatsmp.gui.KitEditor;
 import xyz.nexoria.cheatsmp.gui.OrderMenu;
 import xyz.nexoria.cheatsmp.gui.StaffMenu;
@@ -33,7 +36,7 @@ import java.util.logging.Level;
 public final class CheatSMPPlugin extends JavaPlugin {
     private static final String[] FILES = {"config", "combat", "bounties", "killstreaks", "reputation", "messages", "gui", "database",
             "modules", "locations", "protection", "zones", "events",
-            "extras", "quests", "achievements", "discord", "more", "shop", "social", "kits", "aliases", "pass"};
+            "extras", "quests", "achievements", "discord", "more", "shop", "social", "kits", "aliases", "pass", "menus", "leaderboards"};
     private final Map<String, YamlConfiguration> configs = new HashMap<>();
     private final Set<String> broken = new HashSet<>();
 
@@ -45,6 +48,10 @@ public final class CheatSMPPlugin extends JavaPlugin {
     public StatsModule stats;
     public RaidModule raids;
     public Menus menus;
+    public Gui gui;
+    public Hub hub;
+    public Rankings rankings;
+    public StatsMenus statsMenus;
     public BattlePass pass;
     public Moderation moderation;
     public StaffMenu staffMenu;
@@ -88,6 +95,10 @@ public final class CheatSMPPlugin extends JavaPlugin {
             combat = new CombatModule(this);
             hooks = new Hooks(this);
             menus = new Menus(this);
+            gui = new Gui(this);
+            hub = new Hub(this);
+            rankings = new Rankings(this);
+            statsMenus = new StatsMenus(this);
             protection = new ProtectionModule(this);
             zones = new ZoneModule(this);
             events = new EventModule(this);
@@ -130,11 +141,11 @@ public final class CheatSMPPlugin extends JavaPlugin {
                 configMenu, duels, combatLog, extras, limits,
                 staff, teams, travel, shop, fun,
                 duelExtras, indicators, teamPerks,
-                pass, moderation, staffMenu, kitEditor, orderMenu}) {
+                pass, moderation, staffMenu, kitEditor, orderMenu, gui}) {
             Bukkit.getPluginManager().registerEvents(l, this);
         }
         Commands commands = new Commands(this);
-        for (String name : new String[]{"cheatsmp", "bounty", "stats", "leaderboard", "top", "csm", "pvp", "events"}) {
+        for (String name : new String[]{"cheatsmp", "bounty", "stats", "leaderboard", "leaderboards", "top", "csm", "pvp", "events"}) {
             var command = getCommand(name);
             command.setExecutor(commands);
             command.setTabCompleter(commands);
@@ -161,7 +172,7 @@ public final class CheatSMPPlugin extends JavaPlugin {
         Bukkit.getScheduler().runTaskTimer(this, travel::tick, 10L, 10L);
         Bukkit.getScheduler().runTaskTimer(this, fun::tick, 20L, 20L);
         Bukkit.getScheduler().runTaskTimer(this, () -> { duelExtras.tick(); indicators.tick(); }, 20L, 20L);
-        Bukkit.getScheduler().runTaskTimer(this, () -> { shop.recover(); shop.save(); recruits.tick(); teamPerks.flush(); }, 1200L, 1200L);
+        Bukkit.getScheduler().runTaskTimer(this, () -> { shop.recover(); shop.save(); recruits.tick(); teamPerks.flush(); rankings.snapshotAll(); }, 1200L, 1200L);
         ModCommands modCommands = new ModCommands(this);
         for (String name : ModCommands.NAMES) {
             getCommand(name).setExecutor(modCommands);
@@ -182,6 +193,7 @@ public final class CheatSMPPlugin extends JavaPlugin {
     public void onDisable() {
         Bukkit.getScheduler().cancelTasks(this);
         if (menus != null) menus.closeAll();
+        if (gui != null) gui.closeAll();
         if (events != null) events.stopAll();
         if (duels != null) duels.stopAll();
         if (duelExtras != null) duelExtras.stopAll();

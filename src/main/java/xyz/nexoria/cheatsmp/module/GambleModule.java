@@ -91,6 +91,24 @@ public final class GambleModule {
         return Math.max(1, plugin.cfg("extras").getInt("gambling.jackpot-interval-minutes")) * 60;
     }
 
+    public record Offer(UUID uuid, String name, double amount) {}
+
+    public List<Offer> offers() {
+        return flips.values().stream().map(s -> new Offer(s.uuid, s.name, s.amount)).toList();
+    }
+
+    public double potTotal() {
+        return total();
+    }
+
+    public int entries() {
+        return pot.size();
+    }
+
+    public int minutesLeft() {
+        return (interval() - seconds + 59) / 60;
+    }
+
     public void status(Player p) {
         Text.send(plugin, p, "jackpot-status", "pot", total(), "players", pot.size(), "minutes", (interval() - seconds + 59) / 60);
     }

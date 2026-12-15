@@ -55,14 +55,19 @@ public final class EventModule {
         return false;
     }
 
-    public void status(CommandSender to) {
-        for (GameEvent e : events) {
-            if (!plugin.enabled(e.module)) continue;
+    public record View(String id, String status) {}
+
+    public List<View> views() {
+        return events.stream().filter(e -> plugin.enabled(e.module)).map(e -> {
             long interval = e.config().getLong("interval-minutes") * 60;
             String status = e.active() ? "running" : interval <= 0 ? "staff-started" : e.waited >= interval ? "waiting for players"
                     : "in " + (interval - e.waited + 59) / 60 + "m";
-            to.sendMessage(Text.msg(plugin, "event-status", "event", e.id, "status", status));
-        }
+            return new View(e.id, status);
+        }).toList();
+    }
+
+    public void status(CommandSender to) {
+        views().forEach(v -> to.sendMessage(Text.msg(plugin, "event-status", "event", v.id(), "status", v.status())));
     }
 
     public void stopAll() {

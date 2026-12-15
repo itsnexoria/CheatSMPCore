@@ -1,0 +1,10 @@
+# Extra stats from other plugins through PlaceholderAPI, shown in /leaderboards and /stats.
+# Only numbers can be ranked. Offline players appear once they have joined after this was added.
+# Vanilla statistics need: /papi ecloud download Statistic
+placeholders:
+  votes:         { name: "Votes",          icon: PAPER,        placeholder: "%VotingPlugin_Total_AllTime%" }
+  monthly-votes: { name: "Monthly votes",  icon: MAP,          placeholder: "%VotingPlugin_Total_Monthly%" }
+  vote-points:   { name: "Vote points",    icon: GOLD_NUGGET,  placeholder: "%VotingPlugin_Points%" }
+  mob-kills:     { name: "Mob kills",      icon: ZOMBIE_HEAD,  placeholder: "%statistic_mob_kills%" }
+  fish:          { name: "Fish caught",    icon: FISHING_ROD,  placeholder: "%statistic_fish_caught%" }
+  bred:          { name: "Animals bred",   icon: WHEAT,        placeholder: "%statistic_animals_bred%" }

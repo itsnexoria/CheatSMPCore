@@ -32,6 +32,7 @@ public final class PlayerCommands implements TabExecutor {
         if (!p.hasPermission("cheatsmp.use")) { Text.send(plugin, s, "no-permission"); return true; }
         // cancelling a stake stays possible while gambling is off
         if (!plugin.enabled(MODULES.get(name)) && !first.equals("cancel") && !first.equals("leave")) { Text.send(plugin, s, "module-disabled"); return true; }
+        if (a.length == 0 && plugin.enabled("gui") && openMenu(p, name)) return true;
         switch (name) {
             case "duel" -> {
                 if (a.length == 2 && first.equals("accept")) {
@@ -73,6 +74,19 @@ public final class PlayerCommands implements TabExecutor {
             case "quests" -> plugin.quests.show(p);
             case "title" -> plugin.achievements.select(p, first);
             case "season" -> plugin.seasons.show(p);
+            default -> { return false; }
+        }
+        return true;
+    }
+
+    private boolean openMenu(Player p, String name) {
+        switch (name) {
+            case "duel" -> plugin.hub.duels(p);
+            case "coinflip" -> plugin.hub.coinflip(p);
+            case "jackpot" -> plugin.hub.jackpot(p);
+            case "ally" -> plugin.hub.allies(p);
+            case "quests" -> plugin.hub.quests(p);
+            case "title" -> plugin.hub.titles(p);
             default -> { return false; }
         }
         return true;

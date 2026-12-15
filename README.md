@@ -72,6 +72,12 @@ With an arena (`/csm duel a|b`) fights are sealed, players are returned and thei
 - `/duel editkit <kit>` arranges your kit; staff create kits with `/csm kit save <name>` from their inventory.
 - `/order` opens a menu with sorting and filters; `/order search <item>`.
 
+## Menus
+`/cheatsmp` opens every feature. Running `/duel`, `/cf`, `/jackpot`, `/team`, `/ally`, `/quests`, `/title`, `/tpa`, `/home`, `/report`, `/killeffect` or `/events` alone opens its menu. Theme: `menus.yml`. The old main-menu entries in `gui.yml` are no longer used.
+
+## Stats menus
+`/leaderboards` shows the top ten and your position per stat; `/stats [player]` shows one player. Other plugins' numbers come from `leaderboards.yml` (PlaceholderAPI).
+
 ## Architecture
 - `data`: single DB thread, player cache. `module`: combat, stats/streaks, bounties, raids, reputation. `gui`, `command`, `hook`.
 - Tables: `players`, `bounties` (target+contributor), `kill_log` (anti-farm), `placed` (block ownership), `raid_log`.

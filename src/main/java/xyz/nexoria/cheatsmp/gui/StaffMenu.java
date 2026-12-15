@@ -1,6 +1,5 @@
 package xyz.nexoria.cheatsmp.gui;
 
-import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -35,14 +34,12 @@ public final class StaffMenu implements Listener {
 
     private Menu create(String title, int size) {
         Menu menu = new Menu();
-        menu.inventory = Bukkit.createInventory(menu, size, Component.text(title));
+        menu.inventory = Bukkit.createInventory(menu, size, Gui.title(plugin, title));
         return menu;
     }
 
     private void button(Menu menu, int slot, ItemStack stack, String name, Runnable action) {
-        var meta = stack.getItemMeta();
-        meta.displayName(Component.text(name));
-        stack.setItemMeta(meta);
+        Gui.style(stack, "<gold>" + name, List.of("<yellow>▸ Click"));
         menu.inventory.setItem(slot, stack);
         menu.actions.put(slot, action);
     }
@@ -62,6 +59,7 @@ public final class StaffMenu implements Listener {
         if (page > 0) button(menu, 45, new ItemStack(Material.ARROW), "Previous", () -> open(staff, page - 1));
         if ((page + 1) * 45 < online.size()) button(menu, 53, new ItemStack(Material.ARROW), "Next", () -> open(staff, page + 1));
         button(menu, 49, new ItemStack(Material.BOOK), "Reports", () -> run(staff, "cheatsmpcore:csm reports"));
+        Gui.frame(plugin, menu.inventory, 0, menu.inventory.getSize());
         staff.openInventory(menu.inventory);
     }
 
@@ -81,6 +79,7 @@ public final class StaffMenu implements Listener {
             button(menu, slot++, new ItemStack(Material.valueOf(a[0])), a[1], action);
         }
         button(menu, 22, new ItemStack(Material.BARRIER), "Back", () -> open(staff, 0));
+        Gui.frame(plugin, menu.inventory, 0, menu.inventory.getSize());
         staff.openInventory(menu.inventory);
     }
 
@@ -88,6 +87,7 @@ public final class StaffMenu implements Listener {
         Menu menu = create("Confirm permanent ban", 9);
         button(menu, 2, new ItemStack(Material.RED_WOOL), "Confirm", () -> run(staff, command));
         button(menu, 6, new ItemStack(Material.LIME_WOOL), "Cancel", staff::closeInventory);
+        Gui.frame(plugin, menu.inventory, 0, menu.inventory.getSize());
         staff.openInventory(menu.inventory);
     }
 

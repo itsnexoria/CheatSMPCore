@@ -1,6 +1,5 @@
 package xyz.nexoria.cheatsmp.gui;
 
-import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -43,7 +42,7 @@ public final class KitEditor implements Listener {
         editor.kit = kit;
         editor.base = plugin.duelExtras.contents(kit);
         System.arraycopy(plugin.duelExtras.layout(p, kit), 0, editor.layout, 0, 36);
-        editor.inventory = Bukkit.createInventory(editor, 45, Component.text("Arrange kit: " + kit));
+        editor.inventory = Bukkit.createInventory(editor, 45, Gui.title(plugin, "Kit: " + kit));
         draw(editor);
         p.openInventory(editor.inventory);
     }
@@ -53,16 +52,9 @@ public final class KitEditor implements Listener {
             ItemStack item = editor.base[editor.layout[invSlot(gui)]];
             editor.inventory.setItem(gui, item == null ? null : item.clone());
         }
-        editor.inventory.setItem(38, named(Material.LIME_DYE, "Save"));
-        editor.inventory.setItem(42, named(Material.BARRIER, "Reset"));
-    }
-
-    private static ItemStack named(Material material, String name) {
-        ItemStack stack = new ItemStack(material);
-        var meta = stack.getItemMeta();
-        meta.displayName(Component.text(name));
-        stack.setItemMeta(meta);
-        return stack;
+        editor.inventory.setItem(38, Gui.icon(Material.LIME_DYE, "<green>Save layout", "Click two items to swap them", "Bottom row is your hotbar"));
+        editor.inventory.setItem(42, Gui.icon(Material.BARRIER, "<red>Reset", "Back to the default layout"));
+        Gui.frame(plugin, editor.inventory, 36, 45);
     }
 
     @EventHandler

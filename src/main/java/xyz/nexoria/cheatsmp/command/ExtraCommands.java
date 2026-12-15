@@ -36,6 +36,7 @@ public final class ExtraCommands implements TabExecutor {
         boolean staff = name.equals("vanish") || name.equals("freeze");
         if (!p.hasPermission(staff ? "cheatsmp.admin." + name : "cheatsmp.use")) { Text.send(plugin, s, "no-permission"); return true; }
         if (!plugin.enabled(MODULES.get(name))) { Text.send(plugin, s, "module-disabled"); return true; }
+        if (a.length == 0 && plugin.enabled("gui") && openMenu(p, name)) return true;
         switch (name) {
             case "shop" -> plugin.shop.open(p);
             case "sell" -> plugin.shop.sell(p, p.getInventory().getItemInMainHand().getType(), Integer.MAX_VALUE);
@@ -83,6 +84,21 @@ public final class ExtraCommands implements TabExecutor {
             case "recruit" -> {
                 Player other = target(p, first);
                 if (other != null) plugin.recruits.claim(p, other);
+            }
+            default -> { return false; }
+        }
+        return true;
+    }
+
+    private boolean openMenu(Player p, String name) {
+        switch (name) {
+            case "team" -> plugin.hub.team(p);
+            case "tpa" -> plugin.hub.tpa(p);
+            case "killeffect" -> plugin.hub.killEffects(p);
+            case "report" -> plugin.hub.report(p);
+            case "home" -> {
+                if (plugin.travel.homeNames(p).size() == 1) return false;
+                plugin.hub.homes(p);
             }
             default -> { return false; }
         }

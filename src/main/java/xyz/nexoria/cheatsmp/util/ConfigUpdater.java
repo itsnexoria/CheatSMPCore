@@ -15,6 +15,7 @@ public final class ConfigUpdater {
             "shop", List.of("items"),
             "kits", List.of("kits"),
             "pass", List.of("tiers"),
+            "leaderboards", List.of("placeholders"),
             "quests", List.of("daily", "weekly"),
             "achievements", List.of(""),
             "extras", List.of("limits.tile-entities-per-chunk"));

@@ -14,6 +14,7 @@ commands:
   leaderboard: { description: Leaderboards, usage: "/leaderboard <type>", aliases: [lb] }
   top: { description: Leaderboard menu, aliases: [csmtop] }
   csm: { description: Admin tools }
+  leaderboards: { description: All leaderboards and your position }
   pass: { description: Battle pass }
   mute: { description: Mute a player }
   unmute: { description: Unmute }

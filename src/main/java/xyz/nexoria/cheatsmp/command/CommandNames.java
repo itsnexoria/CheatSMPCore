@@ -19,7 +19,7 @@ public final class CommandNames {
         return switch (command) {
             case "cheatsmp", "top" -> "gui";
             case "bounty" -> "bounties";
-            case "stats", "leaderboard" -> "stats";
+            case "stats", "leaderboard", "leaderboards" -> "stats";
             case "pvp" -> "protection";
             default -> {
                 if (ModCommands.NAMES.contains(command)) yield ModCommands.module(command);
@@ -30,7 +30,7 @@ public final class CommandNames {
     }
 
     private static List<String> all() {
-        List<String> names = new ArrayList<>(List.of("cheatsmp", "bounty", "stats", "leaderboard", "top", "csm", "pvp", "events"));
+        List<String> names = new ArrayList<>(List.of("cheatsmp", "bounty", "stats", "leaderboard", "leaderboards", "top", "csm", "pvp", "events"));
         names.addAll(PlayerCommands.NAMES);
         names.addAll(ExtraCommands.NAMES);
         names.addAll(ModCommands.NAMES);

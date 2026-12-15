@@ -1,6 +1,5 @@
 package xyz.nexoria.cheatsmp.gui;
 
-import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -10,7 +9,6 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
-import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import xyz.nexoria.cheatsmp.CheatSMPPlugin;
 
@@ -44,7 +42,7 @@ public final class ConfigMenu implements Listener {
 
     public void open(Player p) {
         Holder h = new Holder();
-        h.inventory = Bukkit.createInventory(h, 54, Component.text("CheatSMP config"));
+        h.inventory = Bukkit.createInventory(h, 54, Gui.title(plugin, "Config"));
         draw(h.inventory);
         p.openInventory(h.inventory);
     }
@@ -52,21 +50,15 @@ public final class ConfigMenu implements Listener {
     private void draw(Inventory inv) {
         for (int i = 0; i < MODULES.size(); i++) {
             boolean on = plugin.enabled(MODULES.get(i));
-            inv.setItem(i, item(on ? Material.LIME_DYE : Material.GRAY_DYE, MODULES.get(i), on ? "Enabled" : "Disabled"));
+            inv.setItem(i, Gui.icon(on ? Material.LIME_DYE : Material.GRAY_DYE, (on ? "<green>" : "<red>") + MODULES.get(i),
+                    on ? "Enabled" : "Disabled", "<yellow>▸ Click to toggle"));
         }
         for (int i = 0; i < SETTINGS.size(); i++) {
             Setting s = SETTINGS.get(i);
-            inv.setItem(46 + i, item(Material.COMPARATOR, s.file + ": " + s.path, plugin.cfg(s.file).getInt(s.path) + "  (click +/- " + s.step + ")"));
+            inv.setItem(46 + i, Gui.icon(Material.COMPARATOR, "<gold>" + s.path, "File: " + s.file + ".yml", "Value: <white>" + plugin.cfg(s.file).getInt(s.path),
+                    "<green>Left<gray>: +" + s.step, "<red>Right<gray>: -" + s.step));
         }
-    }
-
-    private static ItemStack item(Material material, String name, String line) {
-        ItemStack stack = new ItemStack(material);
-        var meta = stack.getItemMeta();
-        meta.displayName(Component.text(name));
-        meta.lore(List.of(Component.text(line)));
-        stack.setItemMeta(meta);
-        return stack;
+        Gui.frame(plugin, inv, 0, inv.getSize());
     }
 
     @EventHandler

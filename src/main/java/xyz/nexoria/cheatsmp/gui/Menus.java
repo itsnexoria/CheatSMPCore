@@ -37,62 +37,31 @@ public final class Menus implements Listener {
 
     private Menu create(String title, int size) {
         Menu menu = new Menu();
-        menu.inventory = Bukkit.createInventory(menu, size, Text.mini(plugin.cfg("gui").getString("titles." + title, title)));
-        Material filler = Material.matchMaterial(plugin.cfg("gui").getString("filler", ""));
-        if (filler != null) {
-            ItemStack pane = item(filler, Component.empty(), List.of());
-            for (int i = 0; i < size; i++) menu.inventory.setItem(i, pane);
-        }
+        menu.inventory = Bukkit.createInventory(menu, size, Gui.title(plugin, Character.toUpperCase(title.charAt(0)) + title.substring(1)));
         return menu;
+    }
+
+    private static ItemStack item(Material material, Component name, List<Component> lore) {
+        ItemStack stack = new ItemStack(material);
+        ItemMeta meta = stack.getItemMeta();
+        meta.displayName(plainStyle(name.colorIfAbsent(net.kyori.adventure.text.format.NamedTextColor.GOLD)));
+        meta.lore(lore.stream().map(l -> plainStyle(l.colorIfAbsent(net.kyori.adventure.text.format.NamedTextColor.GRAY))).toList());
+        meta.addItemFlags(org.bukkit.inventory.ItemFlag.values());
+        stack.setItemMeta(meta);
+        return stack;
     }
 
     private static Component plainStyle(Component c) {
         return c.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE);
     }
 
-    private static ItemStack item(Material material, Component name, List<Component> lore) {
-        ItemStack stack = new ItemStack(material);
-        ItemMeta meta = stack.getItemMeta();
-        meta.displayName(plainStyle(name));
-        meta.lore(lore.stream().map(Menus::plainStyle).toList());
-        stack.setItemMeta(meta);
-        return stack;
+    private void show(Player p, Menu menu) {
+        Gui.frame(plugin, menu.inventory, 0, menu.inventory.getSize());
+        p.openInventory(menu.inventory);
     }
 
     public void main(Player p) {
-        PlayerData d = plugin.data.get(p.getUniqueId());
-        if (d == null) return;
-        plugin.data.snapshot(p, d);
-        Menu menu = create("main", 27);
-        Map<String, Runnable> actions = Map.of(
-                "profile", () -> p.performCommand("stats"),
-                "statistics", () -> p.performCommand("stats"),
-                "bounties", () -> bounties(p, 0),
-                "leaderboards", () -> boards(p),
-                "reputation", () -> reputation(p),
-                "help", () -> help(p));
-        Map<String, String> modules = Map.of("statistics", "stats", "bounties", "bounties", "leaderboards", "stats", "reputation", "reputation");
-        Map<String, Runnable> all = new HashMap<>(actions);
-        all.put("events", () -> { p.closeInventory(); plugin.events.status(p); });
-        all.forEach((key, action) -> {
-            if (!plugin.enabled(modules.getOrDefault(key, "gui"))) return;
-            var cfg = plugin.cfg("gui").getConfigurationSection(key.equals("events") ? "events-item" : "items." + key);
-            if (cfg == null) return;
-            int slot = cfg.getInt("slot");
-            Material material = Material.matchMaterial(cfg.getString("material", "STONE"));
-            if (material == null || slot < 0 || slot >= 27) return;
-            Object[] vars = {"bounty", Board.MONEY.format(plugin.bounties.total(p.getUniqueId())),
-                    "kills", d.kills, "deaths", d.deaths, "kdr", Board.KDR.format(d.kdr())};
-            ItemStack stack = item(material, Text.mini(cfg.getString("name", key), vars),
-                    cfg.getStringList("lore").stream().map(l -> Text.mini(l, vars)).toList());
-            if (stack.getItemMeta() instanceof SkullMeta skull) {
-                skull.setOwningPlayer(p);
-                stack.setItemMeta(skull);
-            }
-            menu.inventory.setItem(slot, stack);
-            menu.actions.put(slot, action);
-        });
-        p.openInventory(menu.inventory);
+        plugin.hub.main(p);
     }
 
     public void bounties(Player p, int page) {
@@ -109,7 +78,7 @@ public final class Menus implements Listener {
         if (page > 0) button(menu, 45, Material.ARROW, "Previous", () -> bounties(p, page - 1));
         button(menu, 49, Material.BARRIER, "Back", () -> main(p));
         if ((page + 1) * 45 < list.size()) button(menu, 53, Material.ARROW, "Next", () -> bounties(p, page + 1));
-        p.openInventory(menu.inventory);
+        show(p, menu);
     }
 
     public void boards(Player p) {
@@ -126,7 +95,7 @@ public final class Menus implements Listener {
             menu.inventory.setItem(slot++, item(board.icon, Component.text(board.id()), lore));
         }
         button(menu, 22, Material.BARRIER, "Back", () -> main(p));
-        p.openInventory(menu.inventory);
+        show(p, menu);
     }
 
     private void detail(Player p, Board board) {
@@ -141,7 +110,7 @@ public final class Menus implements Listener {
             menu.inventory.setItem(slot++, head);
         }
         button(menu, 22, Material.BARRIER, "Back", () -> boards(p));
-        p.openInventory(menu.inventory);
+        show(p, menu);
     }
 
     public void reputation(Player p) {
@@ -160,13 +129,7 @@ public final class Menus implements Listener {
                     Component.text("Score: " + board.format(board.value(plugin, d))), Component.text("Rank: " + rank))));
         }
         button(menu, 22, Material.BARRIER, "Back", () -> main(p));
-        p.openInventory(menu.inventory);
-    }
-
-    private void help(Player p) {
-        p.closeInventory();
-        plugin.cfg("config").getStringList("rules").forEach(line -> p.sendMessage(Text.mini(line)));
-        p.sendMessage(Component.text("/cheatsmp, /events, /pvp on, /stats [player], /bounty, /leaderboard <type>, /top"));
+        show(p, menu);
     }
 
     private void button(Menu menu, int slot, Material material, String name, Runnable action) {

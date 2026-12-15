@@ -1,0 +1,5 @@
+# filler around buttons
+border: BLACK_STAINED_GLASS_PANE
+title-prefix: "<dark_red><bold>CheatSMP</bold> <dark_gray>» "
+wager-presets: [0, 100, 500, 1000, 5000, 25000]
+report-reasons: [Cheating beyond the rules, Duping, Lag machine, Abusive chat, Scamming]

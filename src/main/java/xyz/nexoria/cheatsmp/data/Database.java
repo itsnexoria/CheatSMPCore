@@ -70,6 +70,7 @@ public final class Database {
             "team_data (name VARCHAR(16) PRIMARY KEY, xp BIGINT NOT NULL, vault " + (mysql ? "MEDIUMTEXT" : "TEXT") + " NOT NULL)",
             "recruits (recruit VARCHAR(36) PRIMARY KEY, recruiter VARCHAR(36) NOT NULL, paid INT NOT NULL)",
             "punishments (id VARCHAR(36) PRIMARY KEY, uuid VARCHAR(36) NOT NULL, name VARCHAR(16) NOT NULL, type VARCHAR(8) NOT NULL, reason VARCHAR(200) NOT NULL, staff VARCHAR(16) NOT NULL, created BIGINT NOT NULL, expires BIGINT NOT NULL, active INT NOT NULL)",
+            "ph_values (uuid VARCHAR(36) NOT NULL, id VARCHAR(32) NOT NULL, name VARCHAR(16) NOT NULL, value DOUBLE NOT NULL, PRIMARY KEY (uuid, id))",
             "raid_log (id " + id + ", at BIGINT NOT NULL, actor VARCHAR(36) NOT NULL, actor_name VARCHAR(16) NOT NULL, owner VARCHAR(36) NOT NULL, "
                 + "action VARCHAR(16) NOT NULL, world VARCHAR(64) NOT NULL, x INT NOT NULL, y INT NOT NULL, z INT NOT NULL, material VARCHAR(64) NOT NULL)"
         };

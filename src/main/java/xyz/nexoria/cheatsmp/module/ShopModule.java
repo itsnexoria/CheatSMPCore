@@ -13,6 +13,7 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import xyz.nexoria.cheatsmp.CheatSMPPlugin;
+import xyz.nexoria.cheatsmp.gui.Gui;
 import xyz.nexoria.cheatsmp.util.Text;
 
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -86,20 +87,24 @@ public final class ShopModule implements Listener {
 
     public void open(Player p) {
         Shop shop = new Shop();
-        shop.inventory = Bukkit.createInventory(shop, 54, Component.text("Shop"));
+        shop.inventory = Bukkit.createInventory(shop, 54, Gui.title(plugin, "Shop"));
         var section = plugin.cfg("shop").getConfigurationSection("items");
         if (section != null) for (String name : section.getKeys(false)) {
             Material m = Material.matchMaterial(name);
             if (m == null || !m.isItem() || shop.items.size() >= 54) continue;
-            ItemStack stack = new ItemStack(m);
-            var meta = stack.getItemMeta();
-            meta.lore(List.of(Component.text("Buy $" + buyPrice(m) + " (shift: stack)"),
-                    Component.text("Sell $" + sellPrice(m) + " (right-click, shift: all)")));
-            stack.setItemMeta(meta);
+            ItemStack stack = Gui.style(new ItemStack(m), "<gold>" + pretty(m), List.of(
+                    "Buy <green>$" + buyPrice(m), "Sell <yellow>$" + sellPrice(m), "",
+                    "<green>Left<gray>: buy 1  <green>Shift<gray>: stack", "<yellow>Right<gray>: sell 1  <yellow>Shift<gray>: all"));
             shop.inventory.setItem(shop.items.size(), stack);
             shop.items.add(m);
         }
+        Gui.frame(plugin, shop.inventory, 0, 54);
         p.openInventory(shop.inventory);
+    }
+
+    private static String pretty(Material m) {
+        String name = m.name().toLowerCase(Locale.ROOT).replace('_', ' ');
+        return Character.toUpperCase(name.charAt(0)) + name.substring(1);
     }
 
     private void buy(Player p, Material m, int amount) {

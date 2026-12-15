@@ -59,6 +59,20 @@ public final class QuestModule {
         }
     }
 
+    public record View(String period, String name, int progress, int goal, double money) {}
+
+    public java.util.List<View> views(Player p) {
+        java.util.List<View> out = new java.util.ArrayList<>();
+        for (String period : PERIODS) {
+            ConfigurationSection quests = plugin.cfg("quests").getConfigurationSection(period);
+            if (quests == null) continue;
+            for (String id : quests.getKeys(false)) {
+                out.add(new View(period, quests.getString(id + ".name", id), current(p, period, id), quests.getInt(id + ".amount"), quests.getDouble(id + ".money")));
+            }
+        }
+        return out;
+    }
+
     public void show(Player p) {
         for (String period : PERIODS) {
             ConfigurationSection quests = plugin.cfg("quests").getConfigurationSection(period);

@@ -15,6 +15,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.jetbrains.annotations.NotNull;
 import xyz.nexoria.cheatsmp.CheatSMPPlugin;
+import xyz.nexoria.cheatsmp.gui.Gui;
 import xyz.nexoria.cheatsmp.module.event.Rewards;
 import xyz.nexoria.cheatsmp.util.Text;
 
@@ -69,7 +70,7 @@ public final class BattlePass implements Listener {
 
     public void open(Player p) {
         Menu menu = new Menu();
-        menu.inventory = Bukkit.createInventory(menu, 54, Component.text("Battle pass"));
+        menu.inventory = Bukkit.createInventory(menu, 54, Gui.title(plugin, "Battle pass"));
         draw(p, menu.inventory);
         p.openInventory(menu.inventory);
     }
@@ -87,15 +88,13 @@ public final class BattlePass implements Listener {
             inv.setItem(tier - 1, item(icon, "Tier " + tier, lore));
         }
         inv.setItem(49, item(Material.EMERALD, "Claim all", List.of(Component.text("XP " + data[0] + " / " + (reached + 1) * perTier()))));
+        Gui.frame(plugin, inv, 0, inv.getSize());
     }
 
     private static ItemStack item(Material material, String name, List<Component> lore) {
-        ItemStack stack = new ItemStack(material);
-        var meta = stack.getItemMeta();
-        meta.displayName(Component.text(name));
-        meta.lore(lore);
-        stack.setItemMeta(meta);
-        return stack;
+        var plain = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText();
+        String colour = material == Material.LIME_DYE ? "<green>" : material == Material.CHEST ? "<gold>" : material == Material.EMERALD ? "<yellow>" : "<gray>";
+        return Gui.icon(material, colour + name, lore.stream().map(plain::serialize).toArray(String[]::new));
     }
 
     private void claim(Player p) {
