@@ -71,10 +71,11 @@ public final class OrderMenu implements Listener {
             menu.inventory.setItem(menu.ids.size(), item(v.material(), v.material().name(), lore));
             menu.ids.add(v.id());
         }
-        menu.inventory.setItem(45, Gui.previous());
+        if (menu.page > 0) menu.inventory.setItem(45, Gui.previous());
+        menu.inventory.setItem(49, Gui.back());
         menu.inventory.setItem(48, item(Material.HOPPER, "Sort: " + menu.sort, List.of()));
         menu.inventory.setItem(50, item(Material.COMPASS, "Filter: " + menu.filter, List.of("Search: /order search <item>")));
-        menu.inventory.setItem(53, Gui.next());
+        if ((menu.page + 1) * 45 < list.size()) menu.inventory.setItem(53, Gui.next());
         Gui.frame(plugin, menu.inventory, 45, 54);
     }
 
@@ -94,7 +95,10 @@ public final class OrderMenu implements Listener {
             if (menu.filter != Filter.MINE) plugin.orders.fill(p, id);
             else if (e.isRightClick()) plugin.orders.cancel(p, id);
             else if (e.isLeftClick()) plugin.orders.claim(p, id);
-        } else if (slot == 45) menu.page--;
+        } else if (slot == 49) {
+            Bukkit.getScheduler().runTask(plugin, () -> plugin.hub.main(p));
+            return;
+        } else if (slot == 45 && menu.page > 0) menu.page--;
         else if (slot == 53) menu.page++;
         else if (slot == 48) menu.sort = Sort.values()[(menu.sort.ordinal() + 1) % Sort.values().length];
         else if (slot == 50) menu.filter = Filter.values()[(menu.filter.ordinal() + 1) % Filter.values().length];

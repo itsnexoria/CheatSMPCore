@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
 final class WorldCommands {
     // subcommand=permission suffix
     static final Map<String, String> NODES = Arrays.stream(("zone=zones koth=events boss=events event=events untag=combat alts=alts "
-            + "backup=backup config=config holo=holograms season=seasons duel=zones reports=reports rollback=rollback kit=kits").split(" "))
+            + "backup=backup config=config holo=holograms season=seasons duel=zones reports=reports rollback=rollback kit=kits tx=tx econreport=tx").split(" "))
             .map(pair -> pair.split("=")).collect(Collectors.toMap(p -> p[0], p -> p[1]));
     private final CheatSMPPlugin plugin;
 
@@ -50,6 +50,21 @@ final class WorldCommands {
                 } else { usage(s); return; }
                 saved(s);
                 plugin.zones.load();
+            }
+            case "tx" -> {
+                if (!(s instanceof Player p) || a.length < 2) { s.sendMessage(Component.text("/csm tx <player>")); return; }
+                plugin.data.find(a[1], d -> {
+                    if (d == null) { Text.send(plugin, s, "unknown-player"); return; }
+                    plugin.ledgerMenu.open(p, d.uuid, d.name, 0, 0, p::closeInventory);
+                });
+            }
+            case "econreport" -> {
+                int hours = 24;
+                if (a.length > 1) {
+                    try { hours = Math.max(1, Math.min(720, Integer.parseInt(a[1]))); }
+                    catch (NumberFormatException ignored) { s.sendMessage(Component.text("/csm econreport [hours]")); return; }
+                }
+                plugin.ledger.report(s, hours);
             }
             case "reports" -> plugin.staff.reports(s, a);
             case "rollback" -> plugin.staff.rollback(s, a);
@@ -160,6 +175,6 @@ final class WorldCommands {
     }
 
     static List<String> names() {
-        return List.of("zone", "koth", "boss", "event", "untag", "alts", "backup", "config", "holo", "season", "duel", "reports", "rollback", "kit");
+        return List.of("zone", "koth", "boss", "event", "untag", "alts", "backup", "config", "holo", "season", "duel", "reports", "rollback", "kit", "tx", "econreport");
     }
 }

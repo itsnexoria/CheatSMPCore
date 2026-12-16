@@ -1,0 +1,48 @@
+# Economy ledger and alerts, purchase confirmations, playtime rewards, new-player guide, announcements.
+# Turn features on or off in modules.yml: ledger, playtimerewards, guide, announcements, objectives.
+
+ledger:
+  retention-days: 30
+  # staff with cheatsmp.admin.alerts are told about a single balance change this large (0 = off)
+  alert-amount: 100000
+  # item stacks dropped inside the window that trigger an alert (0 = off)
+  alert-rapid-drops: 64
+  alert-window-seconds: 10
+
+# purchases at or above this cost need a second step (0 = off)
+confirm:
+  shop-above: 50000
+  order-above: 100000
+  order-seconds: 30
+
+# every player earns these from total time on the server; claimed automatically
+playtime-rewards:
+  milestones:
+    first-hour:  { hours: 1,   name: "First hour",     icon: CLOCK,            money: 500 }
+    regular:     { hours: 5,   name: "Regular",        icon: COMPASS,          money: 2000 }
+    dedicated:   { hours: 10,  name: "Dedicated",      icon: GOLDEN_APPLE,     money: 5000 }
+    veteran:     { hours: 25,  name: "Veteran",        icon: DIAMOND,          money: 12000, commands: ["give {player} diamond 8"] }
+    legend:      { hours: 50,  name: "Legend",         icon: NETHER_STAR,      money: 30000 }
+    unstoppable: { hours: 100, name: "Unstoppable",    icon: DRAGON_HEAD,      money: 75000, commands: ["give {player} netherite_ingot 4"] }
+
+guide:
+  on-first-join: true
+  delay-seconds: 5
+  title: "<gold><bold>Welcome to CheatSMP"
+  # click a tip to run its command; "hover" is the tooltip
+  tips:
+    - { text: "<yellow>▸ <white>Open the main menu", command: "/menu", hover: "Everything is one click away" }
+    - { text: "<yellow>▸ <white>Claim your spot with a home", command: "/sethome", hover: "Sets a home where you stand" }
+    - { text: "<yellow>▸ <white>See the server shop", command: "/shop", hover: "Buy and sell items" }
+    - { text: "<yellow>▸ <white>Daily and weekly quests", command: "/quests", hover: "Earn money and battle pass XP" }
+    - { text: "<yellow>▸ <white>Read the rules", command: "/menu", hover: "Open the menu, then Rules and help" }
+
+announcements:
+  interval-minutes: 10
+  prefix: "<dark_red><bold>CheatSMP</bold> <dark_gray>» "
+  messages:
+    - "<gray>Open the main menu any time with <white>/menu<gray>."
+    - "<gray>New here? Type <white>/guide<gray> for clickable tips."
+    - "<gray>Check your reward track with <white>/playtime<gray>."
+  # minutes before a scheduled event to remind everyone
+  event-reminders: [10, 1]

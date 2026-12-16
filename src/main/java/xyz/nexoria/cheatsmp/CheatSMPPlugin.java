@@ -12,6 +12,7 @@ import xyz.nexoria.cheatsmp.data.DataManager;
 import xyz.nexoria.cheatsmp.gui.ConfigMenu;
 import xyz.nexoria.cheatsmp.gui.Gui;
 import xyz.nexoria.cheatsmp.gui.Hub;
+import xyz.nexoria.cheatsmp.gui.LedgerMenu;
 import xyz.nexoria.cheatsmp.gui.StatsMenus;
 import xyz.nexoria.cheatsmp.gui.KitEditor;
 import xyz.nexoria.cheatsmp.gui.OrderMenu;
@@ -36,7 +37,7 @@ import java.util.logging.Level;
 public final class CheatSMPPlugin extends JavaPlugin {
     private static final String[] FILES = {"config", "combat", "bounties", "killstreaks", "reputation", "messages", "gui", "database",
             "modules", "locations", "protection", "zones", "events",
-            "extras", "quests", "achievements", "discord", "more", "shop", "social", "kits", "aliases", "pass", "menus", "leaderboards"};
+            "extras", "quests", "achievements", "discord", "more", "shop", "social", "kits", "aliases", "pass", "menus", "leaderboards", "features"};
     private final Map<String, YamlConfiguration> configs = new HashMap<>();
     private final Set<String> broken = new HashSet<>();
 
@@ -82,6 +83,10 @@ public final class CheatSMPPlugin extends JavaPlugin {
     public ProtectionModule protection;
     public ZoneModule zones;
     public EventModule events;
+    public Ledger ledger;
+    public StaffNotes notes;
+    public Engagement engagement;
+    public LedgerMenu ledgerMenu;
 
     @Override
     public void onEnable() {
@@ -129,6 +134,10 @@ public final class CheatSMPPlugin extends JavaPlugin {
             extras = new ExtrasModule(this);
             limits = new LimitModule(this);
             holograms = new HologramModule(this);
+            ledger = new Ledger(this);
+            ledgerMenu = new LedgerMenu(this);
+            notes = new StaffNotes(this);
+            engagement = new Engagement(this);
             bounties.load();
             stats.loadRecentKills();
             data.loadOnline();
@@ -139,7 +148,7 @@ public final class CheatSMPPlugin extends JavaPlugin {
         }
         for (Listener l : new Listener[]{data, combat, stats, raids, menus, protection, zones,
                 configMenu, duels, combatLog, extras, limits,
-                staff, teams, travel, shop, fun,
+                staff, teams, travel, shop, fun, ledger, engagement,
                 duelExtras, indicators, teamPerks,
                 pass, moderation, staffMenu, kitEditor, orderMenu, gui}) {
             Bukkit.getPluginManager().registerEvents(l, this);
@@ -172,7 +181,7 @@ public final class CheatSMPPlugin extends JavaPlugin {
         Bukkit.getScheduler().runTaskTimer(this, travel::tick, 10L, 10L);
         Bukkit.getScheduler().runTaskTimer(this, fun::tick, 20L, 20L);
         Bukkit.getScheduler().runTaskTimer(this, () -> { duelExtras.tick(); indicators.tick(); }, 20L, 20L);
-        Bukkit.getScheduler().runTaskTimer(this, () -> { shop.recover(); shop.save(); recruits.tick(); teamPerks.flush(); rankings.snapshotAll(); }, 1200L, 1200L);
+        Bukkit.getScheduler().runTaskTimer(this, () -> { shop.recover(); shop.save(); recruits.tick(); engagement.tickMinute(); teamPerks.flush(); rankings.snapshotAll(); }, 1200L, 1200L);
         ModCommands modCommands = new ModCommands(this);
         for (String name : ModCommands.NAMES) {
             getCommand(name).setExecutor(modCommands);

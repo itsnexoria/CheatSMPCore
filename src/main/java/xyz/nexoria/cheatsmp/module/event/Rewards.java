@@ -15,5 +15,6 @@ public final class Rewards {
         for (String command : reward.getStringList("commands")) {
             Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command.replace("{player}", player.getName()));
         }
+        if (plugin.enabled("objectives")) plugin.quests.progress(player, "EVENT", 1);
     }
 }

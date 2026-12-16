@@ -65,7 +65,7 @@ public final class Hub {
         return 10 + index + (index / 7) * 2;
     }
 
-    private void confirm(Player p, String what, Runnable yes, Runnable no) {
+    public void confirm(Player p, String what, Runnable yes, Runnable no) {
         Gui.Page page = gui.page("Are you sure?", 3);
         page.button(11, Gui.icon(Material.LIME_CONCRETE, "<green><bold>Confirm", what), c -> yes.run());
         page.button(15, Gui.icon(Material.RED_CONCRETE, "<red><bold>Cancel"), c -> no.run());
@@ -103,6 +103,13 @@ public final class Hub {
         gui.show(p, page);
     }
 
+    /** Previous/next in the bottom corners of a page. */
+    private void pager(Gui.Page page, int number, int total, int perPage, java.util.function.IntConsumer open) {
+        int last = page.getInventory().getSize() - 9;
+        if (number > 0) page.button(last, Gui.previous(), c -> open.accept(number - 1));
+        if ((number + 1) * perPage < total) page.button(last + 8, Gui.next(), c -> open.accept(number + 1));
+    }
+
     private List<Long> wagers() {
         return plugin.cfg("menus").getLongList("wager-presets");
     }
@@ -136,7 +143,8 @@ public final class Hub {
                 entry("achievements", Material.NAME_TAG, "<light_purple>Titles", "Wear what you have earned", () -> titles(p)),
                 entry("stats", Material.BEACON, "<aqua>Leaderboards", "Server rankings", () -> run(p, "leaderboards")),
                 entry("reputation", Material.NETHER_STAR, "<light_purple>Reputation", "Your standing", () -> plugin.menus.reputation(p)),
-                entry("seasons", Material.CLOCK, "<yellow>Season", "Current season and past winners", () -> run(p, "season")));
+                entry("seasons", Material.CLOCK, "<yellow>Season", "Current season and past winners", () -> run(p, "season")),
+                entry("playtimerewards", Material.CAMPFIRE, "<gold>Playtime rewards", "Milestones for time on the server", () -> plugin.engagement.open(p)));
         row(page, 4,
                 entry("teams", Material.SHIELD, "<aqua>Team", "Vault, home, levels and chat", () -> team(p)),
                 entry("allies", Material.LEAD, "<green>Allies", "Allies are ignored by raid tracking", () -> allies(p)),
@@ -148,6 +156,7 @@ public final class Hub {
                 entry("scoreboard", Material.ITEM_FRAME, "<white>Sidebar", "Show or hide your sidebar", () -> run(p, "sb")));
 
         // bottom row: help in the middle, staff tools at the edges
+        if (on("ledger")) page.button(45, Gui.icon(Material.WRITABLE_BOOK, "<yellow>Transactions", "Your recent money changes"), c -> plugin.ledgerMenu.open(p));
         if (on("reports")) page.button(47, Gui.icon(Material.BELL, "<red>Report a player", "Tell staff about a problem"), c -> report(p));
         page.button(49, Gui.icon(Material.BOOK, "<green>Rules and help", helpLines()), c -> p.closeInventory());
         if (p.hasPermission("cheatsmp.admin.staffgui") && on("moderation")) {
@@ -216,7 +225,7 @@ public final class Hub {
         gui.show(p, page);
     }
 
-    private void editKit(Player p) {
+    public void editKit(Player p) {
         Gui.Page page = gui.page("Kit editor", 3);
         int slot = 10;
         for (String kit : plugin.duelExtras.kits()) {
@@ -278,18 +287,23 @@ public final class Hub {
     // ---- economy ----
 
     public void coinflip(Player p) {
+        coinflip(p, 0);
+    }
+
+    private void coinflip(Player p, int number) {
         Gui.Page page = gui.page("Coinflip", 6);
-        int slot = 0;
-        for (var offer : plugin.gamble.offers()) {
-            if (slot >= 36) break;
+        var offers = new ArrayList<>(plugin.gamble.offers());
+        for (int i = 0; i < 36 && number * 36 + i < offers.size(); i++) {
+            var offer = offers.get(number * 36 + i);
             boolean own = offer.uuid().equals(p.getUniqueId());
-            page.button(slot++, head(offer.name(), "Stake <green>$" + Board.MONEY.format(offer.amount()), own ? "<red>▸ Click to cancel" : "<yellow>▸ Click to accept"),
+            page.button(i, head(offer.name(), "Stake <green>$" + Board.MONEY.format(offer.amount()), own ? "<red>▸ Click to cancel" : "<yellow>▸ Click to accept"),
                     c -> run(p, own ? "coinflip cancel" : "coinflip accept " + offer.name()));
         }
-        if (slot == 0) page.set(13, Gui.icon(Material.BARRIER, "<gray>No open coinflips", "Create one below."));
+        if (offers.isEmpty()) page.set(13, Gui.icon(Material.BARRIER, "<gray>No open coinflips", "Create one below."));
         page.button(40, Gui.icon(Material.SUNFLOWER, "<gold>Create a coinflip", "Choose your stake"),
                 c -> amounts(p, "Stake", wagers().stream().filter(v -> v >= plugin.cfg("extras").getDouble("gambling.minimum")).toList(),
-                        v -> run(p, "coinflip " + v), () -> coinflip(p)));
+                        v -> run(p, "coinflip " + v), () -> coinflip(p, number)));
+        pager(page, number, offers.size(), 36, n -> coinflip(p, n));
         back(page, () -> main(p));
         gui.show(p, page);
     }
@@ -308,14 +322,14 @@ public final class Hub {
     // ---- progression ----
 
     public void quests(Player p) {
-        Gui.Page page = gui.page("Quests", 4);
-        int daily = 10, weekly = 19;
+        Gui.Page page = gui.page("Quests", 5);
+        int daily = 10, weekly = 19, season = 28;
         for (var q : plugin.quests.views(p)) {
-            boolean isDaily = q.period().equals("daily"), done = q.progress() >= q.goal();
-            int slot = isDaily ? daily++ : weekly++;
-            if (slot > (isDaily ? 16 : 25)) continue;
-            page.set(slot, Gui.icon(done ? Material.LIME_DYE : isDaily ? Material.PAPER : Material.BOOK, (done ? "<green>" : "<aqua>") + q.name(),
-                    (isDaily ? "Daily" : "Weekly") + " quest", Gui.bar(q.progress(), q.goal()), "<white>" + q.progress() + " / " + q.goal(),
+            boolean isDaily = q.period().equals("daily"), isWeekly = q.period().equals("weekly"), done = q.progress() >= q.goal();
+            int slot = isDaily ? daily++ : isWeekly ? weekly++ : season++;
+            if (slot > (isDaily ? 16 : isWeekly ? 25 : 34)) continue;
+            page.set(slot, Gui.icon(done ? Material.LIME_DYE : isDaily ? Material.PAPER : isWeekly ? Material.BOOK : Material.NETHER_STAR, (done ? "<green>" : "<aqua>") + q.name(),
+                    (isDaily ? "Daily" : isWeekly ? "Weekly" : "Season") + " quest", Gui.bar(q.progress(), q.goal()), "<white>" + q.progress() + " / " + q.goal(),
                     "Reward <green>$" + Board.MONEY.format(q.money()), done ? "<green>✔ Complete" : ""));
         }
         back(page, () -> main(p));
@@ -323,18 +337,23 @@ public final class Hub {
     }
 
     public void titles(Player p) {
+        titles(p, 0);
+    }
+
+    private void titles(Player p, int number) {
         Gui.Page page = gui.page("Titles", 4);
         List<String> unlocked = plugin.achievements.unlocked(p);
         var cfg = plugin.cfg("achievements");
-        int index = 0;
-        for (String id : cfg.getKeys(false)) {
-            if (index >= 14) break;
+        List<String> ids = new ArrayList<>(cfg.getKeys(false));
+        for (int i = 0; i < 14 && number * 14 + i < ids.size(); i++) {
+            String id = ids.get(number * 14 + i);
             boolean has = unlocked.contains(id);
-            page.button(slot(index++), Gui.icon(has ? Material.NAME_TAG : Material.GRAY_DYE, cfg.getString(id + ".title", id),
+            page.button(slot(i), Gui.icon(has ? Material.NAME_TAG : Material.GRAY_DYE, cfg.getString(id + ".title", id),
                     "Need " + cfg.getLong(id + ".value") + " " + cfg.getString(id + ".stat"), has ? "<yellow>▸ Click to wear" : "<red>Locked"),
                     c -> { if (has) run(p, "title " + id); });
         }
         page.button(29, Gui.icon(Material.BARRIER, "<red>Remove title"), c -> run(p, "title none"));
+        pager(page, number, ids.size(), 14, n -> titles(p, n));
         back(page, () -> main(p));
         gui.show(p, page);
     }
@@ -385,25 +404,34 @@ public final class Hub {
     }
 
     public void allies(Player p) {
+        allies(p, 0);
+    }
+
+    private void allies(Player p, int number) {
         Gui.Page page = gui.page("Allies", 4);
-        int index = 0;
-        for (String name : plugin.allies.names(p)) {
-            if (index >= 14) break;
-            page.button(slot(index++), head(name, "<red>▸ Click to remove"), c -> confirm(p, "Remove " + name, () -> run(p, "ally remove " + name), () -> allies(p)));
+        List<String> names = new ArrayList<>(plugin.allies.names(p));
+        for (int i = 0; i < 14 && number * 14 + i < names.size(); i++) {
+            String name = names.get(number * 14 + i);
+            page.button(slot(i), head(name, "<red>▸ Click to remove"), c -> confirm(p, "Remove " + name, () -> run(p, "ally remove " + name), () -> allies(p, number)));
         }
-        page.button(29, Gui.icon(Material.LEAD, "<green>Send request"), c -> players(p, "Ally with", "<yellow>▸ Request", o -> true, n -> run(p, "ally " + n), () -> allies(p)));
-        page.button(33, Gui.icon(Material.PAPER, "<aqua>Accept request"), c -> players(p, "Accept from", "<yellow>▸ Accept", o -> true, n -> run(p, "ally accept " + n), () -> allies(p)));
+        page.button(29, Gui.icon(Material.LEAD, "<green>Send request"), c -> players(p, "Ally with", "<yellow>▸ Request", o -> true, n -> run(p, "ally " + n), () -> allies(p, number)));
+        page.button(33, Gui.icon(Material.PAPER, "<aqua>Accept request"), c -> players(p, "Accept from", "<yellow>▸ Accept", o -> true, n -> run(p, "ally accept " + n), () -> allies(p, number)));
+        pager(page, number, names.size(), 14, n -> allies(p, n));
         back(page, () -> main(p));
         gui.show(p, page);
     }
 
     public void homes(Player p) {
+        homes(p, 0);
+    }
+
+    private void homes(Player p, int number) {
         Gui.Page page = gui.page("Homes", 4);
         List<String> homes = plugin.travel.homeNames(p);
-        for (int i = 0; i < Math.min(14, homes.size()); i++) {
-            String home = homes.get(i);
+        for (int i = 0; i < 14 && number * 14 + i < homes.size(); i++) {
+            String home = homes.get(number * 14 + i);
             page.button(slot(i), Gui.icon(Material.RED_BED, "<red>" + home, "<yellow>Left: teleport", "<red>Right: delete"), c -> {
-                if (c.isRightClick()) confirm(p, "Delete " + home, () -> run(p, "delhome " + home), () -> homes(p));
+                if (c.isRightClick()) confirm(p, "Delete " + home, () -> run(p, "delhome " + home), () -> homes(p, number));
                 else run(p, "home " + home);
             });
         }
@@ -415,6 +443,7 @@ public final class Hub {
             String name = next;
             page.button(29, Gui.icon(Material.LIME_DYE, "<green>Set home here", "Saves as <white>" + name, homes.size() + " / " + max + " used"), c -> run(p, "sethome " + name));
         }
+        pager(page, number, homes.size(), 14, n -> homes(p, n));
         back(page, () -> main(p));
         gui.show(p, page);
     }

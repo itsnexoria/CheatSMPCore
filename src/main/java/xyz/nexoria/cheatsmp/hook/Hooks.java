@@ -50,13 +50,17 @@ public final class Hooks {
     }
 
     public boolean withdraw(OfflinePlayer p, double amount) {
-        return economy().withdrawPlayer(p, amount).transactionSuccess();
+        boolean ok = economy().withdrawPlayer(p, amount).transactionSuccess();
+        if (ok && plugin.ledger != null) plugin.ledger.record(p, -amount);
+        return ok;
     }
 
     public void deposit(OfflinePlayer p, double amount) {
         Economy eco = economy();
         if (eco == null || !eco.depositPlayer(p, amount).transactionSuccess()) {
             plugin.getLogger().severe("PAYMENT FAILED, pay manually: " + p.getUniqueId() + " " + amount);
+        } else if (plugin.ledger != null) {
+            plugin.ledger.record(p, amount);
         }
     }
 

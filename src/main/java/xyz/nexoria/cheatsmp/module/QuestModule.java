@@ -13,14 +13,15 @@ import java.time.temporal.IsoFields;
 
 /** Progress lives on the player as "period:progress". Periods reset at 00:00 UTC. */
 public final class QuestModule {
-    private static final String[] PERIODS = {"daily", "weekly"};
+    private static final String[] PERIODS = {"daily", "weekly", "season"};
     private final CheatSMPPlugin plugin;
 
     public QuestModule(CheatSMPPlugin plugin) {
         this.plugin = plugin;
     }
 
-    private static String stamp(String period) {
+    private String stamp(String period) {
+        if (period.equals("season")) return "S" + (plugin.seasons == null ? 0 : plugin.seasons.current());
         LocalDate now = LocalDate.now(ZoneOffset.UTC);
         return period.equals("daily") ? now.toString()
                 : now.get(IsoFields.WEEK_BASED_YEAR) + "W" + now.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR);

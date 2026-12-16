@@ -87,7 +87,8 @@ public final class BattlePass implements Listener {
             lore.add(Component.text(tier <= data[1] ? "Claimed" : tier <= reached ? "Ready" : "Locked"));
             inv.setItem(tier - 1, item(icon, "Tier " + tier, lore));
         }
-        inv.setItem(49, item(Material.EMERALD, "Claim all", List.of(Component.text("XP " + data[0] + " / " + (reached + 1) * perTier()))));
+        inv.setItem(47, item(Material.EMERALD, "Claim all", List.of(Component.text("XP " + data[0] + " / " + (reached + 1) * perTier()))));
+        inv.setItem(49, Gui.back());
         Gui.frame(plugin, inv, 0, inv.getSize());
     }
 
@@ -113,8 +114,9 @@ public final class BattlePass implements Listener {
     public void onClick(InventoryClickEvent e) {
         if (!(e.getView().getTopInventory().getHolder(false) instanceof Menu menu)) return;
         e.setCancelled(true);
-        if (e.getRawSlot() != 49 || !plugin.enabled("battlepass")) return;
         Player p = (Player) e.getWhoClicked();
+        if (e.getRawSlot() == 49) { Bukkit.getScheduler().runTask(plugin, () -> plugin.hub.main(p)); return; }
+        if (e.getRawSlot() != 47 || !plugin.enabled("battlepass")) return;
         claim(p);
         draw(p, menu.inventory);
     }

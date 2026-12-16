@@ -66,6 +66,17 @@ public final class EventModule {
         }).toList();
     }
 
+    /** Minutes until each scheduled event starts, for the ones waiting on their timer. */
+    public java.util.Map<String, Long> upcoming() {
+        java.util.Map<String, Long> out = new java.util.LinkedHashMap<>();
+        for (GameEvent e : events) {
+            long interval = e.config().getLong("interval-minutes") * 60;
+            if (e.active() || interval <= 0 || !plugin.enabled(e.module) || e.waited >= interval) continue;
+            out.put(e.id, (interval - e.waited + 59) / 60);
+        }
+        return out;
+    }
+
     public void status(CommandSender to) {
         views().forEach(v -> to.sendMessage(Text.msg(plugin, "event-status", "event", v.id(), "status", v.status())));
     }

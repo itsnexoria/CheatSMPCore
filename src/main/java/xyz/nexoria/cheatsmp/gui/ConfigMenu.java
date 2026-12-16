@@ -21,7 +21,8 @@ public final class ConfigMenu implements Listener {
             "zones", "koth", "airdrops", "boss", "discord", "cooldowns", "duels", "gambling", "sinks", "allies", "quests", "achievements",
             "seasons", "limits", "holograms", "assists",
             "shop", "teams", "homes", "tpa", "rtp", "staff", "reports", "scoreboard", "killeffects", "loginstreak", "bloodmoon", "contest",
-            "duelkits", "spectate", "indicators", "healthnames", "orders", "dynamicprices", "teamvault", "recruit", "battlepass", "moderation");
+            "duelkits", "spectate", "indicators", "healthnames", "orders", "dynamicprices", "teamvault", "recruit", "battlepass", "moderation",
+            "ledger", "playtimerewards", "guide", "announcements", "objectives");
     private static final List<Setting> SETTINGS = List.of(
             new Setting("combat", "duration-seconds", 5), new Setting("extras", "combat-log-npc-seconds", 5),
             new Setting("extras", "sinks.bounty-tax-percent", 1), new Setting("extras", "sinks.teleport-fee", 25),
@@ -29,7 +30,11 @@ public final class ConfigMenu implements Listener {
             new Setting("extras", "limits.entities-per-chunk", 10),
             new Setting("protection", "duration-minutes", 5));
 
+    private static final int PER_PAGE = 45;
+
     private static final class Holder implements InventoryHolder {
+        int page;
+        boolean settings;
         Inventory inventory;
         @Override public @NotNull Inventory getInventory() { return inventory; }
     }
@@ -43,21 +48,37 @@ public final class ConfigMenu implements Listener {
     public void open(Player p) {
         Holder h = new Holder();
         h.inventory = Bukkit.createInventory(h, 54, Gui.title(plugin, "Config"));
-        draw(h.inventory);
+        draw(h);
         p.openInventory(h.inventory);
     }
 
-    private void draw(Inventory inv) {
-        for (int i = 0; i < MODULES.size(); i++) {
-            boolean on = plugin.enabled(MODULES.get(i));
-            inv.setItem(i, Gui.icon(on ? Material.LIME_DYE : Material.GRAY_DYE, (on ? "<green>" : "<red>") + MODULES.get(i),
-                    on ? "Enabled" : "Disabled", "<yellow>▸ Click to toggle"));
+    private static int settingSlot(int index) {
+        return 10 + index + (index / 7) * 2;
+    }
+
+    private void draw(Holder h) {
+        Inventory inv = h.inventory;
+        inv.clear();
+        if (h.settings) {
+            for (int i = 0; i < SETTINGS.size(); i++) {
+                Setting s = SETTINGS.get(i);
+                inv.setItem(settingSlot(i), Gui.icon(Material.COMPARATOR, "<gold>" + s.path, "File: " + s.file + ".yml", "Value: <white>" + plugin.cfg(s.file).getInt(s.path),
+                        "<green>Left<gray>: +" + s.step, "<red>Right<gray>: -" + s.step));
+            }
+        } else {
+            h.page = Math.max(0, Math.min(h.page, (MODULES.size() - 1) / PER_PAGE));
+            for (int i = 0; i < PER_PAGE && h.page * PER_PAGE + i < MODULES.size(); i++) {
+                String module = MODULES.get(h.page * PER_PAGE + i);
+                boolean on = plugin.enabled(module);
+                inv.setItem(i, Gui.icon(on ? Material.LIME_DYE : Material.GRAY_DYE, (on ? "<green>" : "<red>") + module,
+                        on ? "Enabled" : "Disabled", "<yellow>▸ Click to toggle"));
+            }
+            if (h.page > 0) inv.setItem(45, Gui.previous());
+            if ((h.page + 1) * PER_PAGE < MODULES.size()) inv.setItem(53, Gui.next());
         }
-        for (int i = 0; i < SETTINGS.size(); i++) {
-            Setting s = SETTINGS.get(i);
-            inv.setItem(46 + i, Gui.icon(Material.COMPARATOR, "<gold>" + s.path, "File: " + s.file + ".yml", "Value: <white>" + plugin.cfg(s.file).getInt(s.path),
-                    "<green>Left<gray>: +" + s.step, "<red>Right<gray>: -" + s.step));
-        }
+        inv.setItem(47, h.settings ? Gui.icon(Material.LIME_DYE, "<yellow>Modules", "<yellow>▸ Click to switch")
+                : Gui.icon(Material.COMPARATOR, "<yellow>Settings", "<yellow>▸ Click to switch"));
+        inv.setItem(49, Gui.back());
         Gui.frame(plugin, inv, 0, inv.getSize());
     }
 
@@ -67,22 +88,37 @@ public final class ConfigMenu implements Listener {
         e.setCancelled(true);
         Player p = (Player) e.getWhoClicked();
         int slot = e.getRawSlot();
-        if (!p.hasPermission("cheatsmp.admin.config") || slot < 0) return;
-        if (slot < MODULES.size()) {
-            String module = MODULES.get(slot);
+        if (slot < 0 || slot >= 54) return;
+        if (slot == 49) {
+            Bukkit.getScheduler().runTask(plugin, () -> plugin.hub.main(p));
+            return;
+        }
+        if (!p.hasPermission("cheatsmp.admin.config")) return;
+        if (slot == 47) {
+            h.settings = !h.settings;
+            h.page = 0;
+        } else if (!h.settings && slot == 45 && h.page > 0) {
+            h.page--;
+        } else if (!h.settings && slot == 53 && (h.page + 1) * PER_PAGE < MODULES.size()) {
+            h.page++;
+        } else if (!h.settings && slot < PER_PAGE && h.page * PER_PAGE + slot < MODULES.size()) {
+            String module = MODULES.get(h.page * PER_PAGE + slot);
             plugin.cfg("modules").set(module, !plugin.enabled(module));
             plugin.saveConfigFile("modules");
             xyz.nexoria.cheatsmp.command.CommandNames.apply(plugin);
             plugin.audit(p.getName() + " set module " + module + " " + plugin.enabled(module));
-        } else if (slot >= 46 && slot - 46 < SETTINGS.size()) {
-            Setting s = SETTINGS.get(slot - 46);
+        } else if (h.settings) {
+            int index = -1;
+            for (int i = 0; i < SETTINGS.size(); i++) if (settingSlot(i) == slot) index = i;
+            if (index < 0) return;
+            Setting s = SETTINGS.get(index);
             int value = Math.max(0, plugin.cfg(s.file).getInt(s.path) + (e.isRightClick() ? -s.step : s.step));
             if (s.path.endsWith("percent")) value = Math.min(100, value);
             plugin.cfg(s.file).set(s.path, value);
             plugin.saveConfigFile(s.file);
             plugin.audit(p.getName() + " set " + s.file + "." + s.path + " " + value);
         } else return;
-        draw(h.inventory);
+        draw(h);
     }
 
     @EventHandler

@@ -50,6 +50,21 @@ public final class OrderModule {
         return orders.values().stream().map(o -> new View(o.id, o.owner, o.ownerName, o.material, o.remaining, o.delivered, o.price)).toList();
     }
 
+    private final Map<UUID, String> awaiting = new HashMap<>();
+    private final Map<UUID, Long> awaitingUntil = new HashMap<>();
+
+    /** A large order is only placed when the same command is repeated shortly after. */
+    private boolean confirmed(Player p, String signature) {
+        long now = System.currentTimeMillis();
+        if (signature.equals(awaiting.get(p.getUniqueId())) && now < awaitingUntil.getOrDefault(p.getUniqueId(), 0L)) {
+            awaiting.remove(p.getUniqueId());
+            return true;
+        }
+        awaiting.put(p.getUniqueId(), signature);
+        awaitingUntil.put(p.getUniqueId(), now + plugin.cfg("features").getLong("confirm.order-seconds", 30) * 1000);
+        return false;
+    }
+
     public void create(Player p, String materialName, int amount, double price) {
         var c = plugin.cfg("social");
         Material m = Material.matchMaterial(materialName);
@@ -60,6 +75,13 @@ public final class OrderModule {
             return;
         }
         double each = Math.floor(price * 100) / 100, cost = each * amount;
+        double above = plugin.cfg("features").getDouble("confirm.order-above", 0);
+        if (above > 0 && cost >= above && !confirmed(p, m.name() + ":" + amount + ":" + each)) {
+            Text.send(plugin, p, "confirm-again", "price", String.format(java.util.Locale.US, "%,.2f", cost),
+                    "seconds", plugin.cfg("features").getLong("confirm.order-seconds", 30));
+            return;
+        }
+        plugin.ledger.note(m.name(), amount);
         if (!plugin.hooks.hasEconomy() || !plugin.hooks.withdraw(p, cost)) { Text.send(plugin, p, "too-poor"); return; }
         creating.add(p.getUniqueId());
         Order o = new Order();
@@ -100,7 +122,9 @@ public final class OrderModule {
         double pay = amount * o.price * (1 - plugin.cfg("social").getDouble("orders.tax-percent") / 100);
         plugin.db.then(plugin.db.update("UPDATE orders SET remaining = remaining - ?, delivered = delivered + ? WHERE id = ?", amount, amount, id), rows -> {
             o.delivered += amount;
+            plugin.ledger.note(o.material.name(), amount);
             plugin.hooks.deposit(p, pay);
+            if (plugin.enabled("objectives")) plugin.quests.progress(p, "TRADE", amount);
             Text.send(plugin, p, "order-filled", "amount", amount, "item", o.material.name(), "price", pay);
             Player owner = Bukkit.getPlayer(o.owner);
             if (owner != null) Text.send(plugin, owner, "order-delivery", "amount", amount, "item", o.material.name(), "id", id);

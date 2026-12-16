@@ -2,6 +2,7 @@
 xp-per-tier: 500
 daily-quest-xp: 100
 weekly-quest-xp: 400
+season-quest-xp: 1500
 # each tier: money and/or console commands ({player} is replaced)
 tiers:
   1:  { money: 250 }

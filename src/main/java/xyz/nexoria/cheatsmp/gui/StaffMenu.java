@@ -44,6 +44,11 @@ public final class StaffMenu implements Listener {
         menu.actions.put(slot, action);
     }
 
+    private void nav(Menu menu, int slot, ItemStack icon, Runnable action) {
+        menu.inventory.setItem(slot, Gui.hint(icon));
+        menu.actions.put(slot, action);
+    }
+
     public void open(Player staff, int page) {
         Menu menu = create("Staff: players", 54);
         List<? extends Player> online = Bukkit.getOnlinePlayers().stream().toList();
@@ -56,9 +61,10 @@ public final class StaffMenu implements Listener {
             }
             button(menu, i, head, target.getName(), () -> player(staff, target.getName()));
         }
-        if (page > 0) button(menu, 45, new ItemStack(Material.ARROW), "Previous", () -> open(staff, page - 1));
-        if ((page + 1) * 45 < online.size()) button(menu, 53, new ItemStack(Material.ARROW), "Next", () -> open(staff, page + 1));
-        button(menu, 49, new ItemStack(Material.BOOK), "Reports", () -> run(staff, "cheatsmpcore:csm reports"));
+        if (page > 0) nav(menu, 45, Gui.previous(), () -> open(staff, page - 1));
+        if ((page + 1) * 45 < online.size()) nav(menu, 53, Gui.next(), () -> open(staff, page + 1));
+        button(menu, 47, new ItemStack(Material.BOOK), "Reports", () -> run(staff, "cheatsmpcore:csm reports"));
+        nav(menu, 49, Gui.back(), () -> plugin.hub.main(staff));
         Gui.frame(plugin, menu.inventory, 0, menu.inventory.getSize());
         staff.openInventory(menu.inventory);
     }
@@ -78,7 +84,7 @@ public final class StaffMenu implements Listener {
             Runnable action = a[1].equals("Ban permanently") ? () -> confirm(staff, command) : () -> run(staff, command);
             button(menu, slot++, new ItemStack(Material.valueOf(a[0])), a[1], action);
         }
-        button(menu, 22, new ItemStack(Material.BARRIER), "Back", () -> open(staff, 0));
+        nav(menu, 22, Gui.back(), () -> open(staff, 0));
         Gui.frame(plugin, menu.inventory, 0, menu.inventory.getSize());
         staff.openInventory(menu.inventory);
     }

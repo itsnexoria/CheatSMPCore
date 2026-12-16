@@ -1,4 +1,5 @@
-# type: KILL, MINE, BOSS, KOTH, AIRDROP, DUEL
+# type: KILL, MINE, BOSS, KOTH, AIRDROP, DUEL, FISH, EXPLORE (new chunks entered), TRADE (items bought or sold), EVENT (event rewards)
+# daily and weekly reset on a schedule; season quests last until staff end the season
 daily:
   miner:  { name: "Mine 500 blocks", type: MINE, amount: 500, money: 500 }
   hunter: { name: "Kill 3 players",  type: KILL, amount: 3,   money: 1000 }
@@ -7,3 +8,9 @@ weekly:
   warlord: { name: "Help kill 3 bosses", type: BOSS, amount: 3,  money: 5000 }
   king:    { name: "Win 2 KOTHs",        type: KOTH, amount: 2,  money: 5000 }
   duelist: { name: "Win 10 duels",       type: DUEL, amount: 10, money: 4000 }
+season:
+  angler:   { name: "Catch 150 fish",          type: FISH,    amount: 150,  money: 6000, xp: 1500 }
+  explorer: { name: "Enter 1000 new chunks",   type: EXPLORE, amount: 1000, money: 8000, xp: 1500 }
+  trader:   { name: "Trade 5000 items",        type: TRADE,   amount: 5000, money: 8000, xp: 1500 }
+  regular:  { name: "Earn 25 event rewards",   type: EVENT,   amount: 25,   money: 10000, xp: 2000 }
+  slayer:   { name: "Kill 100 players",        type: KILL,    amount: 100,  money: 12000, xp: 2000 }

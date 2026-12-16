@@ -71,6 +71,9 @@ public final class Database {
             "recruits (recruit VARCHAR(36) PRIMARY KEY, recruiter VARCHAR(36) NOT NULL, paid INT NOT NULL)",
             "punishments (id VARCHAR(36) PRIMARY KEY, uuid VARCHAR(36) NOT NULL, name VARCHAR(16) NOT NULL, type VARCHAR(8) NOT NULL, reason VARCHAR(200) NOT NULL, staff VARCHAR(16) NOT NULL, created BIGINT NOT NULL, expires BIGINT NOT NULL, active INT NOT NULL)",
             "ph_values (uuid VARCHAR(36) NOT NULL, id VARCHAR(32) NOT NULL, name VARCHAR(16) NOT NULL, value DOUBLE NOT NULL, PRIMARY KEY (uuid, id))",
+            "tx_log (id " + id + ", uuid VARCHAR(36) NOT NULL, name VARCHAR(16) NOT NULL, at BIGINT NOT NULL, type VARCHAR(16) NOT NULL, amount DOUBLE NOT NULL, "
+                + "item VARCHAR(64) NOT NULL, qty INT NOT NULL)",
+            "mod_notes (id " + id + ", uuid VARCHAR(36) NOT NULL, name VARCHAR(16) NOT NULL, staff VARCHAR(16) NOT NULL, at BIGINT NOT NULL, note VARCHAR(300) NOT NULL)",
             "raid_log (id " + id + ", at BIGINT NOT NULL, actor VARCHAR(36) NOT NULL, actor_name VARCHAR(16) NOT NULL, owner VARCHAR(36) NOT NULL, "
                 + "action VARCHAR(16) NOT NULL, world VARCHAR(64) NOT NULL, x INT NOT NULL, y INT NOT NULL, z INT NOT NULL, material VARCHAR(64) NOT NULL)"
         };
@@ -81,13 +84,19 @@ public final class Database {
             try (Statement s = c.createStatement()) { s.execute("ALTER TABLE players ADD COLUMN " + column); }
             catch (SQLException exists) { plugin.debug("Column: " + exists.getMessage()); }
         }
-        for (String index : new String[]{"raid_log_actor ON raid_log (actor, at)", "raid_log_owner ON raid_log (owner, at)",
+        for (String column : new String[]{"status VARCHAR(10) NOT NULL DEFAULT 'open'", "handler VARCHAR(16) NOT NULL DEFAULT ''",
+                "handled BIGINT NOT NULL DEFAULT 0", "outcome VARCHAR(200) NOT NULL DEFAULT ''", "notified INT NOT NULL DEFAULT 1"}) {
+            try (Statement s = c.createStatement()) { s.execute("ALTER TABLE reports ADD COLUMN " + column); }
+            catch (SQLException exists) { plugin.debug("Column: " + exists.getMessage()); }
+        }
+        for (String index : new String[]{"tx_log_player ON tx_log (uuid, at)", "tx_log_at ON tx_log (at)", "mod_notes_player ON mod_notes (uuid, at)", "raid_log_actor ON raid_log (actor, at)", "raid_log_owner ON raid_log (owner, at)",
                 "punishments_player ON punishments (uuid, type, active)", "deaths_player ON deaths (uuid, at)", "raid_log_pos ON raid_log (world, x, z)", "raid_log_at ON raid_log (at)"}) {
             try (Statement s = c.createStatement()) { s.execute("CREATE INDEX " + index); }
             catch (SQLException exists) { plugin.debug("Index: " + exists.getMessage()); }
         }
         long cutoff = System.currentTimeMillis() - plugin.cfg("reputation").getLong("raids.log-retention-days", 30) * 86_400_000L;
         exec(c, "DELETE FROM raid_log WHERE at < ?", cutoff);
+        exec(c, "DELETE FROM reports WHERE status = 'closed' AND handled < ?", System.currentTimeMillis() - 30L * 86_400_000L);
     }
 
     public <T> CompletableFuture<T> call(Work<T> work) {

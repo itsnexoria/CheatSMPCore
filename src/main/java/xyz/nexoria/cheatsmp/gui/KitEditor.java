@@ -53,6 +53,7 @@ public final class KitEditor implements Listener {
             editor.inventory.setItem(gui, item == null ? null : item.clone());
         }
         editor.inventory.setItem(38, Gui.icon(Material.LIME_DYE, "<green>Save layout", "Click two items to swap them", "Bottom row is your hotbar"));
+        editor.inventory.setItem(40, Gui.back());
         editor.inventory.setItem(42, Gui.icon(Material.BARRIER, "<red>Reset", "Back to the default layout"));
         Gui.frame(plugin, editor.inventory, 36, 45);
     }
@@ -76,6 +77,9 @@ public final class KitEditor implements Listener {
         } else if (slot == 38) {
             plugin.duelExtras.saveLayout(p, editor.kit, editor.layout);
             Text.send(plugin, p, "kit-saved", "name", editor.kit);
+        } else if (slot == 40) {
+            Bukkit.getScheduler().runTask(plugin, () -> plugin.hub.editKit(p));
+            return;
         } else if (slot == 42) {
             for (int i = 0; i < 36; i++) editor.layout[i] = i;
             editor.selected = -1;

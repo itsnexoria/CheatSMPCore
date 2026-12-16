@@ -13,7 +13,7 @@ import java.util.*;
 
 /** /pass plus the moderation commands (usable from console). */
 public final class ModCommands implements TabExecutor {
-    public static final List<String> NAMES = List.of("pass", "mute", "unmute", "warn", "ban", "unban", "history", "staff");
+    public static final List<String> NAMES = List.of("pass", "mute", "unmute", "warn", "ban", "unban", "history", "staff", "note");
     private final CheatSMPPlugin plugin;
 
     public ModCommands(CheatSMPPlugin plugin) {
@@ -55,6 +55,7 @@ public final class ModCommands implements TabExecutor {
             case "unmute", "unban" -> {
                 if (a.length == 1) plugin.moderation.lift(s, name.substring(2), a[0]); else usage(s, "/" + name + " <player>");
             }
+            case "note" -> plugin.notes.command(s, a);
             case "history" -> {
                 if (a.length == 1) plugin.moderation.history(s, a[0]); else usage(s, "/history <player>");
             }

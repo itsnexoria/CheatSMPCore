@@ -86,16 +86,62 @@ public final class StaffModule implements Listener {
         }, () -> Text.send(plugin, from, "db-error"));
     }
 
+    /** /csm reports | review <id> | close <id> [outcome] | delete <id>. The reporter is told about each change. */
     public void reports(CommandSender s, String[] a) {
-        if (a.length == 3 && a[1].equalsIgnoreCase("close")) {
+        if (a.length == 3 && a[1].equalsIgnoreCase("delete")) {
             plugin.db.then(plugin.db.update("DELETE FROM reports WHERE id = ?", a[2]), rows -> Text.send(plugin, s, "done"), () -> Text.send(plugin, s, "db-error"));
             return;
         }
-        plugin.db.then(plugin.db.call(c -> Database.query(c, "SELECT id, reporter, target, reason FROM reports ORDER BY at DESC LIMIT 15",
-                r -> r.getString(1) + " " + r.getString(2) + " -> " + r.getString(3) + ": " + r.getString(4))), lines -> {
-            if (lines.isEmpty()) s.sendMessage(Component.text("No reports."));
+        if (a.length >= 3 && (a[1].equalsIgnoreCase("close") || a[1].equalsIgnoreCase("review"))) {
+            boolean close = a[1].equalsIgnoreCase("close");
+            String id = a[2];
+            String outcome = a.length > 3 ? String.join(" ", java.util.Arrays.copyOfRange(a, 3, a.length)) : "";
+            String text = outcome.length() > 200 ? outcome.substring(0, 200) : outcome;
+            plugin.db.then(plugin.db.call(c -> {
+                String reporter = Database.query(c, "SELECT reporter FROM reports WHERE id = ?", r -> r.getString(1), id).stream().findFirst().orElse("");
+                if (!reporter.isEmpty()) {
+                    Database.exec(c, "UPDATE reports SET status = ?, handler = ?, handled = ?, outcome = ?, notified = 0 WHERE id = ?",
+                            close ? "closed" : "reviewing", s.getName(), System.currentTimeMillis(), text, id);
+                }
+                return reporter;
+            }), reporter -> {
+                if (reporter.isEmpty()) { Text.send(plugin, s, "busy"); return; }
+                Text.send(plugin, s, "done");
+                plugin.audit(s.getName() + " report " + a[1].toLowerCase() + " " + id);
+                Player online = Bukkit.getPlayerExact(reporter);
+                if (online != null) deliverReportUpdates(online);
+            }, () -> Text.send(plugin, s, "db-error"));
+            return;
+        }
+        plugin.db.then(plugin.db.call(c -> Database.query(c, "SELECT id, reporter, target, reason, status FROM reports WHERE status <> 'closed' ORDER BY at DESC LIMIT 15",
+                r -> r.getString(1) + " [" + r.getString(5) + "] " + r.getString(2) + " -> " + r.getString(3) + ": " + r.getString(4))), lines -> {
+            if (lines.isEmpty()) s.sendMessage(Component.text("No open reports."));
             lines.forEach(line -> s.sendMessage(Component.text(line)));
+            if (!lines.isEmpty()) s.sendMessage(Component.text("/csm reports review|close <id> [outcome] | delete <id>"));
         }, () -> Text.send(plugin, s, "db-error"));
+    }
+
+    /** Tells a reporter about reports staff reviewed or closed since they last heard. */
+    public void deliverReportUpdates(Player p) {
+        plugin.db.then(plugin.db.call(c -> {
+            java.util.List<String[]> rows = Database.query(c, "SELECT target, status, outcome FROM reports WHERE reporter = ? AND notified = 0",
+                    r -> new String[]{r.getString(1), r.getString(2), r.getString(3)}, p.getName());
+            if (!rows.isEmpty()) Database.exec(c, "UPDATE reports SET notified = 1 WHERE reporter = ? AND notified = 0", p.getName());
+            return rows;
+        }), rows -> {
+            if (!p.isOnline()) return;
+            for (String[] r : rows) Text.send(plugin, p, "report-update", "target", r[0], "status", r[1], "outcome", r[2].isEmpty() ? "" : ": " + r[2]);
+        }, () -> {});
+    }
+
+    /** /report status */
+    public void myReports(Player p) {
+        plugin.db.then(plugin.db.call(c -> Database.query(c, "SELECT id, target, status, outcome FROM reports WHERE reporter = ? ORDER BY at DESC LIMIT 5",
+                r -> new String[]{r.getString(1), r.getString(2), r.getString(3), r.getString(4)}, p.getName())), rows -> {
+            if (!p.isOnline()) return;
+            if (rows.isEmpty()) Text.send(plugin, p, "report-none");
+            for (String[] r : rows) Text.send(plugin, p, "report-line", "id", r[0], "target", r[1], "status", r[2], "outcome", r[3].isEmpty() ? "" : ": " + r[3]);
+        }, () -> Text.send(plugin, p, "db-error"));
     }
 
     /** /csm rollback <player> lists deaths; with a number it restores that one, once. */

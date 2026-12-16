@@ -52,6 +52,10 @@ commands:
   season: { description: Season info }
   pvp: { description: End newbie protection, usage: "/pvp on" }
   events: { description: Event status }
+  transactions: { description: Your recent money changes, aliases: [txn] }
+  guide: { description: New-player tips }
+  playtime: { description: Playtime reward track }
+  note: { description: Private staff notes, usage: "/note <player> [text] | delete <id>" }
 permissions:
   cheatsmp.use: { default: true }
   cheatsmp.bounty.set: { default: true }
@@ -98,6 +102,8 @@ permissions:
   cheatsmp.admin.alts: { default: op }
   cheatsmp.admin.backup: { default: op }
   cheatsmp.admin.alerts: { default: op }
+  cheatsmp.admin.tx: { default: op }
+  cheatsmp.admin.note: { default: op }
   cheatsmp.admin.config: { default: op }
   cheatsmp.admin.holograms: { default: op }
   cheatsmp.admin.seasons: { default: op }

@@ -17,7 +17,7 @@ public final class ExtraCommands implements TabExecutor {
     static final Map<String, String> MODULES = new LinkedHashMap<>();
     static {
         for (String pair : ("shop=shop sell=shop team=teams tc=teams home=homes sethome=homes delhome=homes tpa=tpa tpaccept=tpa tpadeny=tpa "
-                + "rtp=rtp vanish=staff freeze=staff report=reports sb=scoreboard killeffect=killeffects track=bounties order=orders recruit=recruit").split(" ")) {
+                + "rtp=rtp vanish=staff freeze=staff report=reports sb=scoreboard killeffect=killeffects track=bounties order=orders recruit=recruit transactions=ledger guide=guide playtime=playtimerewards").split(" ")) {
             String[] p = pair.split("=");
             MODULES.put(p[0], p[1]);
         }
@@ -60,8 +60,12 @@ public final class ExtraCommands implements TabExecutor {
                 Player other = target(p, first);
                 if (other != null) plugin.staff.toggleFreeze(p, other);
             }
+            case "transactions" -> plugin.ledgerMenu.open(p);
+            case "guide" -> plugin.engagement.guide(p);
+            case "playtime" -> plugin.engagement.open(p);
             case "report" -> {
-                if (a.length < 2) Text.send(plugin, p, "usage", "text", "/report <player> <reason>");
+                if (first.equals("status")) plugin.staff.myReports(p);
+                else if (a.length < 2) Text.send(plugin, p, "usage", "text", "/report <player> <reason> | /report status");
                 else plugin.staff.report(p, a[0], String.join(" ", Arrays.copyOfRange(a, 1, a.length)));
             }
             case "sb" -> plugin.fun.toggleSidebar(p);
