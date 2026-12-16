@@ -58,7 +58,7 @@ public final class StatsMenus {
                 lore.add("<aqua>You: " + position(row) + " <gray>(" + row.value() + ")");
                 page.set(slot++, Gui.icon(row.icon(), "<gold><bold>" + pretty(row.name()), lore.toArray(String[]::new)));
             }
-            page.button(49, Gui.icon(Material.ARROW, "<yellow>Main menu"), c -> plugin.hub.main(p));
+            page.button(49, Gui.icon(Material.ARROW, "<red>\u00ab Main menu", "Return to the main menu"), c -> plugin.hub.main(p));
             plugin.gui.show(p, page);
         });
     }
@@ -105,7 +105,7 @@ public final class StatsMenus {
             cooldown.remove(viewer.getUniqueId());
             leaderboards(viewer);
         });
-        page.button(50, Gui.icon(Material.ARROW, "<yellow>Main menu"), c -> plugin.hub.main(viewer));
+        page.button(50, Gui.icon(Material.ARROW, "<red>\u00ab Main menu", "Return to the main menu"), c -> plugin.hub.main(viewer));
         plugin.gui.show(viewer, page);
     }
 }

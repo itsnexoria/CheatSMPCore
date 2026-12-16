@@ -69,15 +69,15 @@ public final class Menus implements Listener {
         var list = plugin.bounties.sorted();
         for (int i = 0; i < 45 && page * 45 + i < list.size(); i++) {
             var b = list.get(page * 45 + i);
-            ItemStack head = item(Material.PLAYER_HEAD, Component.text(b.name), List.of(Component.text("$" + Board.MONEY.format(b.total()))));
+            ItemStack head = item(Material.PLAYER_HEAD, Text.mini("<red><bold>" + b.name), List.of(Text.mini("<gold>$" + Board.MONEY.format(b.total()))));
             SkullMeta meta = (SkullMeta) head.getItemMeta();
             meta.setOwningPlayer(Bukkit.getOfflinePlayer(b.target));
             head.setItemMeta(meta);
             menu.inventory.setItem(i, head);
         }
-        if (page > 0) button(menu, 45, Material.ARROW, "Previous", () -> bounties(p, page - 1));
-        button(menu, 49, Material.BARRIER, "Back", () -> main(p));
-        if ((page + 1) * 45 < list.size()) button(menu, 53, Material.ARROW, "Next", () -> bounties(p, page + 1));
+        if (page > 0) button(menu, 45, Gui.previous(), () -> bounties(p, page - 1));
+        button(menu, 49, Gui.back(), () -> main(p));
+        if ((page + 1) * 45 < list.size()) button(menu, 53, Gui.next(), () -> bounties(p, page + 1));
         show(p, menu);
     }
 
@@ -91,10 +91,12 @@ public final class Menus implements Listener {
             for (var e : plugin.stats.top(board)) {
                 lore.add(Text.msg(plugin, "leaderboard-line", "rank", rank++, "player", e.name(), "value", board.format(e.value())));
             }
+            lore.add(Component.empty());
+            lore.add(Text.mini("<yellow>\u25b8 View full ranking"));
             menu.actions.put(slot, () -> detail(p, board));
-            menu.inventory.setItem(slot++, item(board.icon, Component.text(board.id()), lore));
+            menu.inventory.setItem(slot++, item(board.icon, Text.mini("<gold><bold>" + pretty(board.id())), lore));
         }
-        button(menu, 22, Material.BARRIER, "Back", () -> main(p));
+        button(menu, 22, Gui.back(), () -> main(p));
         show(p, menu);
     }
 
@@ -103,13 +105,14 @@ public final class Menus implements Listener {
         int slot = 0;
         for (var e : plugin.stats.top(board)) {
             if (slot >= 18) break;
-            ItemStack head = item(Material.PLAYER_HEAD, Component.text("#" + (slot + 1) + " " + e.name()), List.of(Component.text(board.format(e.value()))));
+            ItemStack head = item(Material.PLAYER_HEAD, Text.mini((slot == 0 ? "<yellow>" : slot == 1 ? "<white>" : slot == 2 ? "<gold>" : "<gray>") + "#" + (slot + 1) + " <white>" + e.name()),
+                    List.of(Text.mini("<green>" + board.format(e.value()))));
             SkullMeta meta = (SkullMeta) head.getItemMeta();
             meta.setOwningPlayer(Bukkit.getOfflinePlayer(e.uuid()));
             head.setItemMeta(meta);
             menu.inventory.setItem(slot++, head);
         }
-        button(menu, 22, Material.BARRIER, "Back", () -> boards(p));
+        button(menu, 22, Gui.back(), () -> boards(p));
         show(p, menu);
     }
 
@@ -128,13 +131,18 @@ public final class Menus implements Listener {
             menu.inventory.setItem(slot++, item(board.icon, name, List.of(
                     Component.text("Score: " + board.format(board.value(plugin, d))), Component.text("Rank: " + rank))));
         }
-        button(menu, 22, Material.BARRIER, "Back", () -> main(p));
+        button(menu, 22, Gui.back(), () -> main(p));
         show(p, menu);
     }
 
-    private void button(Menu menu, int slot, Material material, String name, Runnable action) {
-        menu.inventory.setItem(slot, item(material, Component.text(name), List.of()));
+    private void button(Menu menu, int slot, ItemStack icon, Runnable action) {
+        menu.inventory.setItem(slot, Gui.hint(icon));
         menu.actions.put(slot, action);
+    }
+
+    private static String pretty(String id) {
+        String text = id.toLowerCase(Locale.ROOT).replace('_', ' ');
+        return Character.toUpperCase(text.charAt(0)) + text.substring(1);
     }
 
     @EventHandler

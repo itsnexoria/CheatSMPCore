@@ -47,7 +47,7 @@ public final class Hub {
     }
 
     private void back(Gui.Page page, Runnable to) {
-        page.button(page.getInventory().getSize() - 5, Gui.icon(Material.ARROW, "<yellow>Back"), c -> to.run());
+        page.button(page.getInventory().getSize() - 5, Gui.back(), c -> to.run());
     }
 
     private static ItemStack head(String name, String... lore) {
@@ -80,8 +80,8 @@ public final class Hub {
             page.button(i, head(name, hint), c -> pick.accept(name));
         }
         if (names.isEmpty()) page.set(22, Gui.icon(Material.BARRIER, "<red>Nobody here", "Try again later."));
-        if (number > 0) page.button(45, Gui.icon(Material.SPECTRAL_ARROW, "<yellow>Previous page"), c -> list(p, title, names, number - 1, hint, pick, previous));
-        if (start + 45 < names.size()) page.button(53, Gui.icon(Material.SPECTRAL_ARROW, "<yellow>Next page"), c -> list(p, title, names, number + 1, hint, pick, previous));
+        if (number > 0) page.button(45, Gui.previous(), c -> list(p, title, names, number - 1, hint, pick, previous));
+        if (start + 45 < names.size()) page.button(53, Gui.next(), c -> list(p, title, names, number + 1, hint, pick, previous));
         back(page, previous);
         gui.show(p, page);
     }
@@ -119,40 +119,42 @@ public final class Hub {
                 "Bounty on you <red>$" + Board.MONEY.format(plugin.bounties.total(p.getUniqueId())), "", "<yellow>▸ Click for full stats");
         page.button(4, profile, c -> run(p, "stats"));
 
-        // combat
-        entry(page, p, 10, "duels", Material.DIAMOND_SWORD, "<red>Duels", "1v1 with wagers, kits and spectating", () -> duels(p));
-        entry(page, p, 11, "bounties", Material.GOLDEN_SWORD, "<gold>Bounties", "Put a price on someone's head", () -> bounties(p));
-        entry(page, p, 12, null, Material.DRAGON_HEAD, "<dark_red>Events", "KOTH, airdrops, bosses and more", () -> events(p));
-        entry(page, p, 13, "killeffects", Material.FIREWORK_ROCKET, "<light_purple>Kill effects", "Choose what happens when you kill", () -> killEffects(p));
-        // economy
-        entry(page, p, 19, "shop", Material.EMERALD, "<green>Server shop", "Buy and sell; prices follow demand", () -> run(p, "shop"));
-        entry(page, p, 20, "orders", Material.CHEST, "<yellow>Buy orders", "Request items or fill others' orders", () -> run(p, "order"));
-        entry(page, p, 21, "gambling", Material.SUNFLOWER, "<gold>Coinflip", "50/50 against another player", () -> coinflip(p));
-        entry(page, p, 22, "gambling", Material.GOLD_BLOCK, "<gold>Jackpot", "Bigger stake, better odds", () -> jackpot(p));
-        // progression
-        entry(page, p, 28, "quests", Material.WRITABLE_BOOK, "<aqua>Quests", "Daily and weekly goals", () -> quests(p));
-        entry(page, p, 29, "battlepass", Material.EXPERIENCE_BOTTLE, "<green>Battle pass", "Season rewards from quests", () -> run(p, "pass"));
-        entry(page, p, 30, "achievements", Material.NAME_TAG, "<light_purple>Titles", "Wear what you have earned", () -> titles(p));
-        entry(page, p, 31, "stats", Material.BEACON, "<aqua>Leaderboards", "Server rankings", () -> run(p, "leaderboards"));
-        entry(page, p, 32, "reputation", Material.NETHER_STAR, "<light_purple>Reputation", "Your standing", () -> plugin.menus.reputation(p));
-        entry(page, p, 33, "seasons", Material.CLOCK, "<yellow>Season", "Current season and past winners", () -> run(p, "season"));
-        // social
-        entry(page, p, 37, "teams", Material.SHIELD, "<aqua>Team", "Vault, home, levels and chat", () -> team(p));
-        entry(page, p, 38, "allies", Material.LEAD, "<green>Allies", "Allies are ignored by raid tracking", () -> allies(p));
-        entry(page, p, 39, "homes", Material.RED_BED, "<red>Homes", "Teleport to your homes", () -> homes(p));
-        entry(page, p, 40, "tpa", Material.ENDER_PEARL, "<dark_aqua>Teleport requests", "Visit another player", () -> tpa(p));
-        entry(page, p, 41, "rtp", Material.GRASS_BLOCK, "<green>Random teleport", "Find somewhere new", () -> run(p, "rtp"));
-        entry(page, p, 42, "recruit", Material.CAKE, "<light_purple>Recruit", "Name the friend who invited you",
-                () -> players(p, "Who invited you?", "<yellow>▸ Select", o -> true, n -> run(p, "recruit " + n), () -> main(p)));
-        entry(page, p, 43, "scoreboard", Material.ITEM_FRAME, "<white>Sidebar", "Show or hide your sidebar", () -> run(p, "sb"));
+        // one category per row, each centred
+        row(page, 1,
+                entry("duels", Material.DIAMOND_SWORD, "<red>Duels", "1v1 with wagers, kits and spectating", () -> duels(p)),
+                entry("bounties", Material.GOLDEN_SWORD, "<gold>Bounties", "Put a price on someone's head", () -> bounties(p)),
+                entry(null, Material.DRAGON_HEAD, "<dark_red>Events", "KOTH, airdrops, bosses and more", () -> events(p)),
+                entry("killeffects", Material.FIREWORK_ROCKET, "<light_purple>Kill effects", "Choose what happens when you kill", () -> killEffects(p)));
+        row(page, 2,
+                entry("shop", Material.EMERALD, "<green>Server shop", "Buy and sell; prices follow demand", () -> run(p, "shop")),
+                entry("orders", Material.CHEST, "<yellow>Buy orders", "Request items or fill others' orders", () -> run(p, "order")),
+                entry("gambling", Material.SUNFLOWER, "<gold>Coinflip", "50/50 against another player", () -> coinflip(p)),
+                entry("gambling", Material.GOLD_BLOCK, "<gold>Jackpot", "Bigger stake, better odds", () -> jackpot(p)));
+        row(page, 3,
+                entry("quests", Material.WRITABLE_BOOK, "<aqua>Quests", "Daily and weekly goals", () -> quests(p)),
+                entry("battlepass", Material.EXPERIENCE_BOTTLE, "<green>Battle pass", "Season rewards from quests", () -> run(p, "pass")),
+                entry("achievements", Material.NAME_TAG, "<light_purple>Titles", "Wear what you have earned", () -> titles(p)),
+                entry("stats", Material.BEACON, "<aqua>Leaderboards", "Server rankings", () -> run(p, "leaderboards")),
+                entry("reputation", Material.NETHER_STAR, "<light_purple>Reputation", "Your standing", () -> plugin.menus.reputation(p)),
+                entry("seasons", Material.CLOCK, "<yellow>Season", "Current season and past winners", () -> run(p, "season")));
+        row(page, 4,
+                entry("teams", Material.SHIELD, "<aqua>Team", "Vault, home, levels and chat", () -> team(p)),
+                entry("allies", Material.LEAD, "<green>Allies", "Allies are ignored by raid tracking", () -> allies(p)),
+                entry("homes", Material.RED_BED, "<red>Homes", "Teleport to your homes", () -> homes(p)),
+                entry("tpa", Material.ENDER_PEARL, "<dark_aqua>Teleport requests", "Visit another player", () -> tpa(p)),
+                entry("rtp", Material.GRASS_BLOCK, "<green>Random teleport", "Find somewhere new", () -> run(p, "rtp")),
+                entry("recruit", Material.CAKE, "<light_purple>Recruit", "Name the friend who invited you",
+                        () -> players(p, "Who invited you?", "<yellow>\u25b8 Select", o -> true, n -> run(p, "recruit " + n), () -> main(p))),
+                entry("scoreboard", Material.ITEM_FRAME, "<white>Sidebar", "Show or hide your sidebar", () -> run(p, "sb")));
 
-        entry(page, p, 47, "reports", Material.BELL, "<red>Report a player", "Tell staff about a problem", () -> report(p));
+        // bottom row: help in the middle, staff tools at the edges
+        if (on("reports")) page.button(47, Gui.icon(Material.BELL, "<red>Report a player", "Tell staff about a problem"), c -> report(p));
         page.button(49, Gui.icon(Material.BOOK, "<green>Rules and help", helpLines()), c -> p.closeInventory());
         if (p.hasPermission("cheatsmp.admin.staffgui") && on("moderation")) {
             page.button(51, Gui.icon(Material.IRON_AXE, "<red>Staff menu", "Moderate players"), c -> run(p, "staff"));
         }
         if (p.hasPermission("cheatsmp.admin.config")) {
-            page.button(52, Gui.icon(Material.COMPARATOR, "<gray>Server config", "Toggle modules and settings"), c -> run(p, "csm config"));
+            page.button(53, Gui.icon(Material.COMPARATOR, "<gray>Server config", "Toggle modules and settings"), c -> run(p, "csm config"));
         }
         gui.show(p, page);
     }
@@ -164,8 +166,22 @@ public final class Hub {
         return lines.toArray(String[]::new);
     }
 
-    private void entry(Gui.Page page, Player p, int slot, String module, Material material, String name, String about, Runnable open) {
-        if (on(module)) page.button(slot, Gui.icon(material, name, about, "", "<yellow>▸ Click to open"), c -> open.run());
+    private record Entry(String module, Material material, String name, String about, Runnable open) {}
+
+    // slots used inside the seven-wide middle of a row, mirrored so a gap never leaves one side bare
+    private static final int[][] SPREAD = {{}, {3}, {2, 4}, {2, 3, 4}, {1, 2, 4, 5}, {1, 2, 3, 4, 5}, {0, 1, 2, 4, 5, 6}, {0, 1, 2, 3, 4, 5, 6}};
+
+    private static Entry entry(String module, Material material, String name, String about, Runnable open) {
+        return new Entry(module, material, name, about, open);
+    }
+
+    private void row(Gui.Page page, int row, Entry... entries) {
+        List<Entry> shown = Arrays.stream(entries).filter(e -> on(e.module())).toList();
+        int[] at = SPREAD[Math.min(shown.size(), 7)];
+        for (int i = 0; i < at.length; i++) {
+            Entry e = shown.get(i);
+            page.button(row * 9 + 1 + at[i], Gui.icon(e.material(), e.name(), e.about(), "", "<yellow>\u25b8 Click to open"), c -> e.open().run());
+        }
     }
 
     // ---- combat ----

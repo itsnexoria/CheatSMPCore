@@ -3,6 +3,7 @@ package xyz.nexoria.cheatsmp.gui;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -35,6 +36,7 @@ public final class Gui implements Listener {
         }
 
         public void button(int slot, ItemStack stack, Consumer<ClickType> action) {
+            hint(stack);
             set(slot, stack);
             actions.put(slot, action);
         }
@@ -68,20 +70,65 @@ public final class Gui implements Listener {
         return MiniMessage.miniMessage().deserialize(plugin.cfg("menus").getString("title-prefix", "") + "<dark_gray>" + name);
     }
 
-    /** Fills the empty slots in a range with tooltip-free panes. */
-    public static void frame(CheatSMPPlugin plugin, Inventory inv, int from, int to) {
-        Material material = Material.matchMaterial(plugin.cfg("menus").getString("border", ""));
-        if (material == null || !material.isItem() || material.isAir()) return;
+    /** Adds the click line to a button's tooltip, unless it already has one. */
+    public static ItemStack hint(ItemStack stack) {
+        ItemMeta meta = stack.getItemMeta();
+        if (meta == null) return stack;
+        List<Component> lore = meta.lore() == null ? new ArrayList<>() : new ArrayList<>(meta.lore());
+        PlainTextComponentSerializer plain = PlainTextComponentSerializer.plainText();
+        if (lore.stream().anyMatch(l -> plain.serialize(l).contains("\u25b8"))) return stack;
+        if (!lore.isEmpty()) lore.add(Component.empty());
+        lore.add(line("<yellow>\u25b8 Click"));
+        meta.lore(lore);
+        stack.setItemMeta(meta);
+        return stack;
+    }
+
+    public static ItemStack back() {
+        return icon(Material.ARROW, "<red>\u00ab Back", "Return to the previous menu");
+    }
+
+    public static ItemStack previous() {
+        return icon(Material.SPECTRAL_ARROW, "<yellow>\u2039 Previous page");
+    }
+
+    public static ItemStack next() {
+        return icon(Material.SPECTRAL_ARROW, "<yellow>Next page \u203a");
+    }
+
+    private static ItemStack pane(CheatSMPPlugin plugin, String key, String fallback) {
+        String name = plugin.cfg("menus").getString(key, fallback);
+        Material material = name == null || name.isBlank() ? null : Material.matchMaterial(name);
+        if (material == null || !material.isItem() || material.isAir()) return null;
         ItemStack pane = new ItemStack(material);
         ItemMeta meta = pane.getItemMeta();
         meta.setHideTooltip(true);
         pane.setItemMeta(meta);
-        for (int i = from; i < to && i < inv.getSize(); i++) if (inv.getItem(i) == null) inv.setItem(i, pane);
+        return pane;
+    }
+
+    /**
+     * Dresses the empty slots in a range: an outer ring, accent corners and a dark inside.
+     * menus.yml: ring, corner and fill (leave one empty to skip it).
+     */
+    public static void frame(CheatSMPPlugin plugin, Inventory inv, int from, int to) {
+        ItemStack ring = pane(plugin, "ring", "GRAY_STAINED_GLASS_PANE");
+        ItemStack corner = pane(plugin, "corner", "RED_STAINED_GLASS_PANE");
+        ItemStack fill = pane(plugin, "fill", "BLACK_STAINED_GLASS_PANE");
+        int rows = inv.getSize() / 9;
+        for (int i = from; i < to && i < inv.getSize(); i++) {
+            if (inv.getItem(i) != null) continue;
+            int row = i / 9, column = i % 9;
+            boolean edgeRow = row == 0 || row == rows - 1, edgeColumn = column == 0 || column == 8;
+            ItemStack stack = edgeRow && edgeColumn && corner != null ? corner : edgeRow || edgeColumn ? ring : fill;
+            if (stack != null) inv.setItem(i, stack);
+        }
     }
 
     public static String bar(long value, long goal) {
         int filled = goal <= 0 ? 20 : (int) Math.max(0, Math.min(20, value * 20 / goal));
-        return "<green>" + "|".repeat(filled) + "<dark_gray>" + "|".repeat(20 - filled);
+        int percent = goal <= 0 ? 100 : (int) Math.max(0, Math.min(100, value * 100 / goal));
+        return "<green>" + "|".repeat(filled) + "<dark_gray>" + "|".repeat(20 - filled) + " <white>" + percent + "%";
     }
 
     public Page page(String title, int rows) {
