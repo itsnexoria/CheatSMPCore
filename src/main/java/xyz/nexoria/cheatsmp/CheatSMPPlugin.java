@@ -17,6 +17,7 @@ import xyz.nexoria.cheatsmp.gui.StatsMenus;
 import xyz.nexoria.cheatsmp.gui.KitEditor;
 import xyz.nexoria.cheatsmp.gui.OrderMenu;
 import xyz.nexoria.cheatsmp.gui.StaffMenu;
+import xyz.nexoria.cheatsmp.gui.StaffTools;
 import xyz.nexoria.cheatsmp.command.ModCommands;
 import xyz.nexoria.cheatsmp.gui.Menus;
 import xyz.nexoria.cheatsmp.command.PlayerCommands;
@@ -56,6 +57,7 @@ public final class CheatSMPPlugin extends JavaPlugin {
     public BattlePass pass;
     public Moderation moderation;
     public StaffMenu staffMenu;
+    public StaffTools staffTools;
     public KitEditor kitEditor;
     public OrderMenu orderMenu;
     public DuelExtras duelExtras;
@@ -120,6 +122,7 @@ public final class CheatSMPPlugin extends JavaPlugin {
             pass = new BattlePass(this);
             moderation = new Moderation(this);
             staffMenu = new StaffMenu(this);
+            staffTools = new StaffTools(this);
             kitEditor = new KitEditor(this);
             orderMenu = new OrderMenu(this);
             configMenu = new ConfigMenu(this);

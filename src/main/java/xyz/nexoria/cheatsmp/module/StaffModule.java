@@ -113,6 +113,10 @@ public final class StaffModule implements Listener {
             }, () -> Text.send(plugin, s, "db-error"));
             return;
         }
+        if (s instanceof Player staff && plugin.enabled("gui")) {
+            plugin.staffTools.reports(staff, 0);
+            return;
+        }
         plugin.db.then(plugin.db.call(c -> Database.query(c, "SELECT id, reporter, target, reason, status FROM reports WHERE status <> 'closed' ORDER BY at DESC LIMIT 15",
                 r -> r.getString(1) + " [" + r.getString(5) + "] " + r.getString(2) + " -> " + r.getString(3) + ": " + r.getString(4))), lines -> {
             if (lines.isEmpty()) s.sendMessage(Component.text("No open reports."));

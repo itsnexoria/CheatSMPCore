@@ -157,6 +157,7 @@ public final class Hub {
 
         // bottom row: help in the middle, staff tools at the edges
         if (on("ledger")) page.button(45, Gui.icon(Material.WRITABLE_BOOK, "<yellow>Transactions", "Your recent money changes"), c -> plugin.ledgerMenu.open(p));
+        if (on("reports")) page.button(48, Gui.icon(Material.CLOCK, "<yellow>My reports", "See what staff did about them"), c -> plugin.staffTools.myReports(p));
         if (on("reports")) page.button(47, Gui.icon(Material.BELL, "<red>Report a player", "Tell staff about a problem"), c -> report(p));
         page.button(49, Gui.icon(Material.BOOK, "<green>Rules and help", helpLines()), c -> p.closeInventory());
         if (p.hasPermission("cheatsmp.admin.staffgui") && on("moderation")) {

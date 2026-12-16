@@ -63,13 +63,13 @@ public final class StaffMenu implements Listener {
         }
         if (page > 0) nav(menu, 45, Gui.previous(), () -> open(staff, page - 1));
         if ((page + 1) * 45 < online.size()) nav(menu, 53, Gui.next(), () -> open(staff, page + 1));
-        button(menu, 47, new ItemStack(Material.BOOK), "Reports", () -> run(staff, "cheatsmpcore:csm reports"));
+        button(menu, 47, new ItemStack(Material.BOOK), "Reports", () -> plugin.staffTools.reports(staff, 0));
         nav(menu, 49, Gui.back(), () -> plugin.hub.main(staff));
         Gui.frame(plugin, menu.inventory, 0, menu.inventory.getSize());
         staff.openInventory(menu.inventory);
     }
 
-    private void player(Player staff, String name) {
+    public void player(Player staff, String name) {
         Menu menu = create("Staff: " + name, 27);
         String[][] actions = {
                 {"PAPER", "Warn", "warn %s Staff warning"}, {"STRING", "Mute 1 hour", "mute %s 1h Muted by staff"},
@@ -85,6 +85,9 @@ public final class StaffMenu implements Listener {
             button(menu, slot++, new ItemStack(Material.valueOf(a[0])), a[1], action);
         }
         nav(menu, 22, Gui.back(), () -> open(staff, 0));
+        nav(menu, 4, Gui.icon(Material.WRITABLE_BOOK, "<gold>Notes", "Private staff notes"), () -> plugin.data.find(name, d -> {
+            if (d != null) plugin.staffTools.notes(staff, d.uuid, d.name, 0);
+        }));
         Gui.frame(plugin, menu.inventory, 0, menu.inventory.getSize());
         staff.openInventory(menu.inventory);
     }

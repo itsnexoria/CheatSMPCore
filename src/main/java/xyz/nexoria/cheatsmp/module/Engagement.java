@@ -67,6 +67,27 @@ public final class Engagement implements Listener {
         }
     }
 
+    /** The same tips as /guide, as a menu: click one to try it. */
+    public void guideMenu(Player p) {
+        if (!plugin.enabled("guide")) { Text.send(plugin, p, "module-disabled"); return; }
+        Gui.Page page = plugin.gui.page("Guide", 4);
+        page.set(4, Gui.icon(Material.BOOK, config().getString("guide.menu-title", "<gold><bold>New here?"), "Click a tip to try it"));
+        List<Map<?, ?>> tips = config().getMapList("guide.tips");
+        for (int i = 0; i < Math.min(14, tips.size()); i++) {
+            Map<?, ?> tip = tips.get(i);
+            String command = Objects.toString(tip.get("command"), ""), hover = Objects.toString(tip.get("hover"), "");
+            String name = Objects.toString(tip.get("name"), Objects.toString(tip.get("text"), "Tip"));
+            Material icon = Material.matchMaterial(Objects.toString(tip.get("icon"), "COMPASS"));
+            int slot = 10 + i + (i / 7) * 2;
+            page.button(slot, Gui.icon(icon == null ? Material.COMPASS : icon, name, hover, command.isEmpty() ? "" : "<white>" + command, "<yellow>▸ Click to try it"), c -> {
+                p.closeInventory();
+                if (!command.isEmpty()) p.performCommand(command.startsWith("/") ? command.substring(1) : command);
+            });
+        }
+        page.button(31, Gui.back(), c -> plugin.hub.main(p));
+        plugin.gui.show(p, page);
+    }
+
     // ---- announcements, once a minute ----
 
     public void tickMinute() {

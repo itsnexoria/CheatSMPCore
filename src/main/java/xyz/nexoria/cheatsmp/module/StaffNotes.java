@@ -44,6 +44,10 @@ public final class StaffNotes {
                 plugin.audit(s.getName() + " note " + d.name);
                 return;
             }
+            if (s instanceof org.bukkit.entity.Player staff && plugin.enabled("gui")) {
+                plugin.staffTools.notes(staff, d.uuid, d.name, 0);
+                return;
+            }
             plugin.db.then(plugin.db.call(c -> Database.query(c, "SELECT id, staff, at, note FROM mod_notes WHERE uuid = ? ORDER BY at DESC LIMIT 15",
                     r -> new Note(r.getLong(1), r.getString(2), r.getLong(3), r.getString(4)), d.uuid.toString())), notes -> {
                 if (notes.isEmpty()) Text.send(plugin, s, "note-none", "player", d.name);

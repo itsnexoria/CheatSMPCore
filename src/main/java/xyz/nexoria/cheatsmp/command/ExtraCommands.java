@@ -61,10 +61,10 @@ public final class ExtraCommands implements TabExecutor {
                 if (other != null) plugin.staff.toggleFreeze(p, other);
             }
             case "transactions" -> plugin.ledgerMenu.open(p);
-            case "guide" -> plugin.engagement.guide(p);
+            case "guide" -> { if (plugin.enabled("gui")) plugin.engagement.guideMenu(p); else plugin.engagement.guide(p); }
             case "playtime" -> plugin.engagement.open(p);
             case "report" -> {
-                if (first.equals("status")) plugin.staff.myReports(p);
+                if (first.equals("status")) { if (plugin.enabled("gui")) plugin.staffTools.myReports(p); else plugin.staff.myReports(p); }
                 else if (a.length < 2) Text.send(plugin, p, "usage", "text", "/report <player> <reason> | /report status");
                 else plugin.staff.report(p, a[0], String.join(" ", Arrays.copyOfRange(a, 1, a.length)));
             }

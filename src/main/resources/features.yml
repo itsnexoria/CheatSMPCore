@@ -29,13 +29,15 @@ guide:
   on-first-join: true
   delay-seconds: 5
   title: "<gold><bold>Welcome to CheatSMP"
+  menu-title: "<gold><bold>New here?"
+  # tips: name and icon are for the /guide menu, text and hover for the chat version
   # click a tip to run its command; "hover" is the tooltip
   tips:
-    - { text: "<yellow>▸ <white>Open the main menu", command: "/menu", hover: "Everything is one click away" }
-    - { text: "<yellow>▸ <white>Claim your spot with a home", command: "/sethome", hover: "Sets a home where you stand" }
-    - { text: "<yellow>▸ <white>See the server shop", command: "/shop", hover: "Buy and sell items" }
-    - { text: "<yellow>▸ <white>Daily and weekly quests", command: "/quests", hover: "Earn money and battle pass XP" }
-    - { text: "<yellow>▸ <white>Read the rules", command: "/menu", hover: "Open the menu, then Rules and help" }
+    - { name: "<gold>Main menu", icon: COMPASS, text: "<yellow>▸ <white>Open the main menu", command: "/menu", hover: "Everything is one click away" }
+    - { name: "<red>Set a home", icon: RED_BED, text: "<yellow>▸ <white>Claim your spot with a home", command: "/sethome", hover: "Sets a home where you stand" }
+    - { name: "<green>Server shop", icon: EMERALD, text: "<yellow>▸ <white>See the server shop", command: "/shop", hover: "Buy and sell items" }
+    - { name: "<aqua>Quests", icon: WRITABLE_BOOK, text: "<yellow>▸ <white>Daily and weekly quests", command: "/quests", hover: "Earn money and battle pass XP" }
+    - { name: "<yellow>Rules and help", icon: BOOK, text: "<yellow>▸ <white>Read the rules", command: "/menu", hover: "Open the menu, then Rules and help" }
 
 announcements:
   interval-minutes: 10
