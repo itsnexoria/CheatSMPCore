@@ -131,10 +131,12 @@ public final class Hub {
                 entry("duels", Material.DIAMOND_SWORD, "<red>Duels", "1v1 with wagers, kits and spectating", () -> duels(p)),
                 entry("bounties", Material.GOLDEN_SWORD, "<gold>Bounties", "Put a price on someone's head", () -> bounties(p)),
                 entry(null, Material.DRAGON_HEAD, "<dark_red>Events", "KOTH, airdrops, bosses and more", () -> events(p)),
+                entry("challenges", Material.BEACON, "<gold>Community challenges", "Server-wide goals with shared rewards", () -> plugin.challenges.open(p)),
                 entry("killeffects", Material.FIREWORK_ROCKET, "<light_purple>Kill effects", "Choose what happens when you kill", () -> killEffects(p)));
         row(page, 2,
                 entry("shop", Material.EMERALD, "<green>Server shop", "Buy and sell; prices follow demand", () -> run(p, "shop")),
                 entry("orders", Material.CHEST, "<yellow>Buy orders", "Request items or fill others' orders", () -> run(p, "order")),
+                entry("contracts", Material.WRITABLE_BOOK, "<gold>Contracts", "Hire hunters or take a job", () -> plugin.contractMenu.open(p, false, 0)),
                 entry("gambling", Material.SUNFLOWER, "<gold>Coinflip", "50/50 against another player", () -> coinflip(p)),
                 entry("gambling", Material.GOLD_BLOCK, "<gold>Jackpot", "Bigger stake, better odds", () -> jackpot(p)));
         row(page, 3,

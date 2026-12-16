@@ -39,6 +39,7 @@ public final class QuestModule {
 
     public void progress(Player p, String type, int amount) {
         plugin.events.score(p, type, amount);
+        if (plugin.challenges != null) plugin.challenges.progress(p, type, amount);
         plugin.teamPerks.progress(p, type, amount);
         if (!plugin.enabled("quests")) return;
         for (String period : PERIODS) {

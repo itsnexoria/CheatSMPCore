@@ -64,7 +64,9 @@ public final class StaffMenu implements Listener {
         if (page > 0) nav(menu, 45, Gui.previous(), () -> open(staff, page - 1));
         if ((page + 1) * 45 < online.size()) nav(menu, 53, Gui.next(), () -> open(staff, page + 1));
         button(menu, 47, new ItemStack(Material.BOOK), "Reports", () -> plugin.staffTools.reports(staff, 0));
+        nav(menu, 48, Gui.icon(Material.BELL, "<yellow>Appeals", "Players asking for a second look"), () -> plugin.staffTools.appeals(staff, 0));
         nav(menu, 49, Gui.back(), () -> plugin.hub.main(staff));
+        nav(menu, 50, Gui.icon(Material.WRITABLE_BOOK, "<yellow>Audit log", "Recent staff and system actions"), () -> plugin.staffTools.audit(staff, null, 0));
         Gui.frame(plugin, menu.inventory, 0, menu.inventory.getSize());
         staff.openInventory(menu.inventory);
     }
@@ -85,6 +87,7 @@ public final class StaffMenu implements Listener {
             button(menu, slot++, new ItemStack(Material.valueOf(a[0])), a[1], action);
         }
         nav(menu, 22, Gui.back(), () -> open(staff, 0));
+        nav(menu, 5, Gui.icon(Material.IRON_AXE, "<red>Punish", "One-click templates"), () -> plugin.staffTools.templates(staff, name));
         nav(menu, 4, Gui.icon(Material.WRITABLE_BOOK, "<gold>Notes", "Private staff notes"), () -> plugin.data.find(name, d -> {
             if (d != null) plugin.staffTools.notes(staff, d.uuid, d.name, 0);
         }));

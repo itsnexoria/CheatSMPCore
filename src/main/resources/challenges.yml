@@ -1,0 +1,30 @@
+# Community challenges: one shared goal that everyone's actions count toward.
+# When the bar fills, everyone who added at least "min" shares the reward, and the top
+# contributors get a bonus. Daily goals reset at midnight, weekly ones on Monday (server time).
+#
+# type uses the same names as quests.yml: KILL, MOB, MINE, FISH, EXPLORE, TRADE, EVENT, BOSS, KOTH,
+# AIRDROP, DUEL, CONTRACT.
+# goal:   total needed from all players together
+# min:    what one player must add to share the reward
+# money:  paid to every player who qualified
+# top:    extra money for the 1st, 2nd, 3rd ... qualifying contributor
+# commands: optional, {player} is replaced
+# "slots" challenges are picked from the pool each day or week; every player sees the same ones.
+
+daily:
+  slots: 2
+  pool:
+    slayers:   { name: "Mob slayers",       icon: IRON_SWORD,        type: MOB,     goal: 1500, min: 25,  money: 750,  top: [3000, 1500, 750] }
+    miners:    { name: "Deep miners",       icon: DIAMOND_PICKAXE,   type: MINE,    goal: 8000, min: 150, money: 750,  top: [3000, 1500, 750] }
+    anglers:   { name: "Anglers",           icon: FISHING_ROD,       type: FISH,    goal: 300,  min: 5,   money: 750,  top: [3000, 1500, 750] }
+    explorers: { name: "Explorers",         icon: COMPASS,           type: EXPLORE, goal: 1200, min: 25,  money: 750,  top: [3000, 1500, 750] }
+    hunters:   { name: "Player hunters",    icon: NETHERITE_SWORD,   type: KILL,    goal: 60,   min: 2,   money: 1000, top: [4000, 2000, 1000] }
+
+weekly:
+  slots: 2
+  pool:
+    warband:   { name: "The great hunt",    icon: NETHERITE_AXE,     type: MOB,     goal: 12000, min: 200, money: 5000, top: [20000, 10000, 5000] }
+    quarry:    { name: "The great dig",     icon: NETHERITE_PICKAXE, type: MINE,    goal: 60000, min: 1000, money: 5000, top: [20000, 10000, 5000] }
+    market:    { name: "Market week",       icon: EMERALD,           type: TRADE,   goal: 40000, min: 500, money: 5000, top: [20000, 10000, 5000] }
+    festival:  { name: "Event festival",    icon: DRAGON_HEAD,       type: EVENT,   goal: 150,   min: 3,   money: 6000, top: [25000, 12000, 6000], commands: ["give {player} diamond 8"] }
+    bloodsport: { name: "Blood sport",      icon: GOLDEN_SWORD,      type: KILL,    goal: 400,   min: 8,   money: 6000, top: [25000, 12000, 6000] }

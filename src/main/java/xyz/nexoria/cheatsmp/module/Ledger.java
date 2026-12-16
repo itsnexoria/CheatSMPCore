@@ -59,6 +59,8 @@ public final class Ledger implements Listener {
             case "AchievementModule" -> "achievement";
             case "ExtrasModule" -> "fee";
             case "Engagement" -> "reward";
+            case "ContractModule" -> "contract";
+            case "Challenges" -> "challenge";
             default -> type.toLowerCase(Locale.ROOT);
         };
     }
@@ -108,7 +110,7 @@ public final class Ledger implements Listener {
             List<Flow> flows = Database.query(c, "SELECT type, SUM(CASE WHEN amount > 0 THEN amount ELSE 0 END), "
                     + "SUM(CASE WHEN amount < 0 THEN -amount ELSE 0 END), COUNT(*) FROM tx_log WHERE at > ? GROUP BY type",
                     r -> new Flow(r.getString(1), r.getDouble(2), r.getDouble(3), r.getInt(4)), since);
-            List<Tx> items = Database.query(c, "SELECT at, type, amount, item, qty FROM tx_log WHERE at > ? AND item <> '' AND qty > 0 ORDER BY at ASC LIMIT 20000",
+            List<Tx> items = Database.query(c, "SELECT at, type, amount, item, qty FROM tx_log WHERE at > ? AND item <> '' AND qty > 0 AND type IN ('shop', 'order') ORDER BY at ASC LIMIT 20000",
                     Ledger::map, since);
             return Map.entry(flows, items);
         }), result -> {

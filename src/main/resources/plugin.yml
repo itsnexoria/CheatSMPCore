@@ -55,6 +55,10 @@ commands:
   transactions: { description: Your recent money changes, aliases: [txn] }
   guide: { description: New-player tips }
   playtime: { description: Playtime reward track }
+  recap: { description: What happened in your last fight }
+  challenges: { description: Community challenges }
+  contract: { description: Kill contracts, aliases: [contracts] }
+  appeal: { description: Ask staff to review a punishment, usage: "/appeal <message>" }
   note: { description: Private staff notes, usage: "/note <player> [text] | delete <id>" }
 permissions:
   cheatsmp.use: { default: true }
@@ -89,6 +93,11 @@ permissions:
       cheatsmp.admin.alts: true
       cheatsmp.admin.backup: true
       cheatsmp.admin.alerts: true
+      cheatsmp.admin.tx: true
+      cheatsmp.admin.note: true
+      cheatsmp.admin.audit: true
+      cheatsmp.admin.metrics: true
+      cheatsmp.admin.appeals: true
   cheatsmp.admin.reload: { default: op }
   cheatsmp.admin.info: { default: op }
   cheatsmp.admin.debug: { default: op }
@@ -104,6 +113,9 @@ permissions:
   cheatsmp.admin.alerts: { default: op }
   cheatsmp.admin.tx: { default: op }
   cheatsmp.admin.note: { default: op }
+  cheatsmp.admin.audit: { default: op }
+  cheatsmp.admin.metrics: { default: op }
+  cheatsmp.admin.appeals: { default: op }
   cheatsmp.admin.config: { default: op }
   cheatsmp.admin.holograms: { default: op }
   cheatsmp.admin.seasons: { default: op }

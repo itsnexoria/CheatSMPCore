@@ -10,6 +10,7 @@ import xyz.nexoria.cheatsmp.command.Commands;
 import xyz.nexoria.cheatsmp.data.Database;
 import xyz.nexoria.cheatsmp.data.DataManager;
 import xyz.nexoria.cheatsmp.gui.ConfigMenu;
+import xyz.nexoria.cheatsmp.gui.ContractMenu;
 import xyz.nexoria.cheatsmp.gui.Gui;
 import xyz.nexoria.cheatsmp.gui.Hub;
 import xyz.nexoria.cheatsmp.gui.LedgerMenu;
@@ -38,7 +39,7 @@ import java.util.logging.Level;
 public final class CheatSMPPlugin extends JavaPlugin {
     private static final String[] FILES = {"config", "combat", "bounties", "killstreaks", "reputation", "messages", "gui", "database",
             "modules", "locations", "protection", "zones", "events",
-            "extras", "quests", "achievements", "discord", "more", "shop", "social", "kits", "aliases", "pass", "menus", "leaderboards", "features"};
+            "extras", "quests", "achievements", "discord", "more", "shop", "social", "kits", "aliases", "pass", "menus", "leaderboards", "features", "challenges"};
     private final Map<String, YamlConfiguration> configs = new HashMap<>();
     private final Set<String> broken = new HashSet<>();
 
@@ -88,6 +89,13 @@ public final class CheatSMPPlugin extends JavaPlugin {
     public Ledger ledger;
     public StaffNotes notes;
     public Engagement engagement;
+    public ContractModule contracts;
+    public ContractMenu contractMenu;
+    public Challenges challenges;
+    public IpLog ipLog;
+    public Recap recap;
+    public Appeals appeals;
+    public Metrics metrics;
     public LedgerMenu ledgerMenu;
 
     @Override
@@ -141,6 +149,13 @@ public final class CheatSMPPlugin extends JavaPlugin {
             ledgerMenu = new LedgerMenu(this);
             notes = new StaffNotes(this);
             engagement = new Engagement(this);
+            contracts = new ContractModule(this);
+            contractMenu = new ContractMenu(this);
+            challenges = new Challenges(this);
+            ipLog = new IpLog(this);
+            recap = new Recap(this);
+            appeals = new Appeals(this);
+            metrics = new Metrics(this);
             bounties.load();
             stats.loadRecentKills();
             data.loadOnline();
@@ -151,7 +166,7 @@ public final class CheatSMPPlugin extends JavaPlugin {
         }
         for (Listener l : new Listener[]{data, combat, stats, raids, menus, protection, zones,
                 configMenu, duels, combatLog, extras, limits,
-                staff, teams, travel, shop, fun, ledger, engagement,
+                staff, teams, travel, shop, fun, ledger, engagement, ipLog, recap, metrics, challenges,
                 duelExtras, indicators, teamPerks,
                 pass, moderation, staffMenu, kitEditor, orderMenu, gui}) {
             Bukkit.getPluginManager().registerEvents(l, this);
@@ -184,7 +199,7 @@ public final class CheatSMPPlugin extends JavaPlugin {
         Bukkit.getScheduler().runTaskTimer(this, travel::tick, 10L, 10L);
         Bukkit.getScheduler().runTaskTimer(this, fun::tick, 20L, 20L);
         Bukkit.getScheduler().runTaskTimer(this, () -> { duelExtras.tick(); indicators.tick(); }, 20L, 20L);
-        Bukkit.getScheduler().runTaskTimer(this, () -> { shop.recover(); shop.save(); recruits.tick(); engagement.tickMinute(); teamPerks.flush(); rankings.snapshotAll(); }, 1200L, 1200L);
+        Bukkit.getScheduler().runTaskTimer(this, () -> { shop.recover(); shop.save(); recruits.tick(); engagement.tickMinute(); metrics.tickMinute(); contracts.tickMinute(); challenges.tickMinute(); teamPerks.flush(); rankings.snapshotAll(); }, 1200L, 1200L);
         ModCommands modCommands = new ModCommands(this);
         for (String name : ModCommands.NAMES) {
             getCommand(name).setExecutor(modCommands);
@@ -215,6 +230,7 @@ public final class CheatSMPPlugin extends JavaPlugin {
         if (combatLog != null) combatLog.stopAll();
         if (holograms != null) holograms.stopAll();
         if (fun != null) fun.stopAll();
+        if (challenges != null) challenges.flush();
         if (data != null) data.saveAll();
         if (db != null) db.close();
         if (hooks != null) hooks.close();

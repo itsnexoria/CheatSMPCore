@@ -122,6 +122,7 @@ public final class StatsModule implements Listener {
         }
         if (plugin.enabled("bounties")) plugin.bounties.claim(killer, victim);
         plugin.quests.progress(killer, "KILL", 1);
+        plugin.contracts.onKill(killer, victim, victimName);
         plugin.events.killed(killer);
         double bonus = plugin.cfg("zones").getDouble("pvp-kill-money");
         if (bonus > 0 && plugin.zones.isPvp(where) && plugin.hooks.hasEconomy()) {

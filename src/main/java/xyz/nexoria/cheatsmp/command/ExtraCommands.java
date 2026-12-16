@@ -17,7 +17,7 @@ public final class ExtraCommands implements TabExecutor {
     static final Map<String, String> MODULES = new LinkedHashMap<>();
     static {
         for (String pair : ("shop=shop sell=shop team=teams tc=teams home=homes sethome=homes delhome=homes tpa=tpa tpaccept=tpa tpadeny=tpa "
-                + "rtp=rtp vanish=staff freeze=staff report=reports sb=scoreboard killeffect=killeffects track=bounties order=orders recruit=recruit transactions=ledger guide=guide playtime=playtimerewards").split(" ")) {
+                + "rtp=rtp vanish=staff freeze=staff report=reports sb=scoreboard killeffect=killeffects track=bounties order=orders recruit=recruit transactions=ledger guide=guide playtime=playtimerewards recap=recap appeal=moderation challenges=challenges contract=contracts").split(" ")) {
             String[] p = pair.split("=");
             MODULES.put(p[0], p[1]);
         }
@@ -61,6 +61,10 @@ public final class ExtraCommands implements TabExecutor {
                 if (other != null) plugin.staff.toggleFreeze(p, other);
             }
             case "transactions" -> plugin.ledgerMenu.open(p);
+            case "recap" -> plugin.recap.open(p);
+            case "challenges" -> plugin.challenges.open(p);
+            case "contract" -> plugin.contracts.command(p, a);
+            case "appeal" -> plugin.appeals.submit(p, a);
             case "guide" -> { if (plugin.enabled("gui")) plugin.engagement.guideMenu(p); else plugin.engagement.guide(p); }
             case "playtime" -> plugin.engagement.open(p);
             case "report" -> {

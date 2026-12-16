@@ -12,6 +12,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
@@ -52,7 +53,7 @@ public final class Engagement implements Listener {
             Bukkit.getScheduler().runTaskLater(plugin, () -> { if (p.isOnline()) guide(p); }, delay);
         }
         // report updates that arrived while the player was offline
-        Bukkit.getScheduler().runTaskLater(plugin, () -> { if (p.isOnline()) plugin.staff.deliverReportUpdates(p); }, 100L);
+        Bukkit.getScheduler().runTaskLater(plugin, () -> { if (p.isOnline()) plugin.staff.deliverReportUpdates(p); plugin.appeals.deliver(p); }, 100L);
     }
 
     public void guide(Player p) {
@@ -177,6 +178,14 @@ public final class Engagement implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onFish(PlayerFishEvent e) {
         if (e.getState() == PlayerFishEvent.State.CAUGHT_FISH && plugin.enabled("objectives")) plugin.quests.progress(e.getPlayer(), "FISH", 1);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onMobKill(EntityDeathEvent e) {
+        Player killer = e.getEntity().getKiller();
+        if (killer == null || e.getEntity() instanceof Player) return;
+        if (plugin.enabled("objectives")) plugin.quests.progress(killer, "MOB", 1);
+        plugin.contracts.onMobKill(killer, e.getEntityType());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
 final class WorldCommands {
     // subcommand=permission suffix
     static final Map<String, String> NODES = Arrays.stream(("zone=zones koth=events boss=events event=events untag=combat alts=alts "
-            + "backup=backup config=config holo=holograms season=seasons duel=zones reports=reports rollback=rollback kit=kits tx=tx econreport=tx").split(" "))
+            + "backup=backup config=config holo=holograms season=seasons duel=zones reports=reports rollback=rollback kit=kits tx=tx econreport=tx audit=audit metrics=metrics").split(" "))
             .map(pair -> pair.split("=")).collect(Collectors.toMap(p -> p[0], p -> p[1]));
     private final CheatSMPPlugin plugin;
 
@@ -138,21 +138,35 @@ final class WorldCommands {
                     s.sendMessage(Component.text("Could not start: unknown, disabled, already running or location not set."));
                 }
             }
-            case "untag", "alts" -> {
+            case "untag" -> {
                 Player target = a.length > 1 ? Bukkit.getPlayerExact(a[1]) : null;
                 if (target == null) { Text.send(plugin, s, "unknown-player"); return; }
-                if (sub.equals("untag")) {
-                    plugin.combat.clear(target);
-                    Text.send(plugin, s, "done");
-                    plugin.audit(s.getName() + " untagged " + target.getName());
-                    return;
-                }
-                var ip = target.getAddress() == null ? null : target.getAddress().getAddress();
-                String same = Bukkit.getOnlinePlayers().stream()
-                        .filter(p -> !p.equals(target) && p.getAddress() != null && p.getAddress().getAddress().equals(ip))
-                        .map(Player::getName).collect(Collectors.joining(", "));
-                s.sendMessage(Component.text("Online on the same IP: " + (same.isEmpty() ? "none" : same)));
+                plugin.combat.clear(target);
+                Text.send(plugin, s, "done");
+                plugin.audit(s.getName() + " untagged " + target.getName());
             }
+            case "alts" -> {
+                if (a.length < 2) { s.sendMessage(Component.text("/csm alts <player>")); return; }
+                plugin.data.find(a[1], d -> {
+                    if (d == null) { Text.send(plugin, s, "unknown-player"); return; }
+                    if (s instanceof Player staff && plugin.enabled("gui")) { plugin.staffTools.alts(staff, d.uuid, d.name); return; }
+                    plugin.ipLog.alts(d.uuid, list -> s.sendMessage(Component.text("Accounts sharing an address with " + d.name + ": "
+                            + (list.isEmpty() ? "none" : list.stream().map(xyz.nexoria.cheatsmp.module.IpLog.Alt::name).collect(Collectors.joining(", "))))),
+                            () -> Text.send(plugin, s, "db-error"));
+                });
+            }
+            case "audit" -> {
+                String filter = a.length > 1 ? String.join(" ", java.util.Arrays.copyOfRange(a, 1, a.length)) : null;
+                if (s instanceof Player staff && plugin.enabled("gui")) { plugin.staffTools.audit(staff, filter, 0); return; }
+                plugin.db.then(plugin.db.call(c -> {
+                    try {
+                        return xyz.nexoria.cheatsmp.util.AuditTail.read(plugin.getDataFolder().toPath().resolve("audit.log"), 10, filter);
+                    } catch (java.io.IOException e) {
+                        return List.<String>of();
+                    }
+                }), lines -> lines.forEach(line -> s.sendMessage(Component.text(line))), () -> Text.send(plugin, s, "db-error"));
+            }
+            case "metrics" -> plugin.metrics.report(s);
             case "backup" -> plugin.db.then(plugin.db.backup(), name -> s.sendMessage(Component.text("Backup: " + name)),
                     () -> Text.send(plugin, s, "db-error"));
             default -> usage(s);
@@ -175,6 +189,6 @@ final class WorldCommands {
     }
 
     static List<String> names() {
-        return List.of("zone", "koth", "boss", "event", "untag", "alts", "backup", "config", "holo", "season", "duel", "reports", "rollback", "kit", "tx", "econreport");
+        return List.of("zone", "koth", "boss", "event", "untag", "alts", "backup", "config", "holo", "season", "duel", "reports", "rollback", "kit", "tx", "econreport", "audit", "metrics");
     }
 }

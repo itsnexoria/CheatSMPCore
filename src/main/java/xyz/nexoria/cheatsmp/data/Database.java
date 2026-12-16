@@ -74,6 +74,16 @@ public final class Database {
             "tx_log (id " + id + ", uuid VARCHAR(36) NOT NULL, name VARCHAR(16) NOT NULL, at BIGINT NOT NULL, type VARCHAR(16) NOT NULL, amount DOUBLE NOT NULL, "
                 + "item VARCHAR(64) NOT NULL, qty INT NOT NULL)",
             "mod_notes (id " + id + ", uuid VARCHAR(36) NOT NULL, name VARCHAR(16) NOT NULL, staff VARCHAR(16) NOT NULL, at BIGINT NOT NULL, note VARCHAR(300) NOT NULL)",
+            "contracts (id VARCHAR(8) PRIMARY KEY, poster VARCHAR(36) NOT NULL, poster_name VARCHAR(16) NOT NULL, kind VARCHAR(8) NOT NULL, subject VARCHAR(40) NOT NULL, "
+                + "subject_id VARCHAR(36) NOT NULL, amount INT NOT NULL, reward DOUBLE NOT NULL, expires BIGINT NOT NULL, hunter VARCHAR(36) NOT NULL, hunter_name VARCHAR(16) NOT NULL, progress INT NOT NULL)",
+            "community (period VARCHAR(8) NOT NULL, stamp VARCHAR(12) NOT NULL, id VARCHAR(32) NOT NULL, progress BIGINT NOT NULL, done INT NOT NULL, PRIMARY KEY (period, stamp, id))",
+            "community_contrib (period VARCHAR(8) NOT NULL, stamp VARCHAR(12) NOT NULL, id VARCHAR(32) NOT NULL, uuid VARCHAR(36) NOT NULL, name VARCHAR(16) NOT NULL, amount BIGINT NOT NULL, "
+                + "eligible INT NOT NULL, claimed INT NOT NULL, money DOUBLE NOT NULL, commands VARCHAR(500) NOT NULL, PRIMARY KEY (period, stamp, id, uuid))",
+            "ip_log (uuid VARCHAR(36) NOT NULL, hash VARCHAR(32) NOT NULL, name VARCHAR(16) NOT NULL, last_seen BIGINT NOT NULL, PRIMARY KEY (uuid, hash))",
+            "appeals (id " + id + ", uuid VARCHAR(36) NOT NULL, name VARCHAR(16) NOT NULL, at BIGINT NOT NULL, text VARCHAR(300) NOT NULL, "
+                + "status VARCHAR(10) NOT NULL DEFAULT 'open', handler VARCHAR(16) NOT NULL DEFAULT '', outcome VARCHAR(200) NOT NULL DEFAULT '', notified INT NOT NULL DEFAULT 1)",
+            "schema_log (name VARCHAR(64) PRIMARY KEY, at BIGINT NOT NULL)",
+            "online_log (at BIGINT NOT NULL, online INT NOT NULL)",
             "raid_log (id " + id + ", at BIGINT NOT NULL, actor VARCHAR(36) NOT NULL, actor_name VARCHAR(16) NOT NULL, owner VARCHAR(36) NOT NULL, "
                 + "action VARCHAR(16) NOT NULL, world VARCHAR(64) NOT NULL, x INT NOT NULL, y INT NOT NULL, z INT NOT NULL, material VARCHAR(64) NOT NULL)"
         };
@@ -81,15 +91,15 @@ public final class Database {
             for (String table : tables) s.execute("CREATE TABLE IF NOT EXISTS " + table);
         }
         for (String column : new String[]{"assists INT NOT NULL DEFAULT 0", "elo INT NOT NULL DEFAULT 1000"}) {
-            try (Statement s = c.createStatement()) { s.execute("ALTER TABLE players ADD COLUMN " + column); }
+            try (Statement s = c.createStatement()) { s.execute("ALTER TABLE players ADD COLUMN " + column); logStep(c, "players." + column.split(" ")[0]); }
             catch (SQLException exists) { plugin.debug("Column: " + exists.getMessage()); }
         }
         for (String column : new String[]{"status VARCHAR(10) NOT NULL DEFAULT 'open'", "handler VARCHAR(16) NOT NULL DEFAULT ''",
                 "handled BIGINT NOT NULL DEFAULT 0", "outcome VARCHAR(200) NOT NULL DEFAULT ''", "notified INT NOT NULL DEFAULT 1"}) {
-            try (Statement s = c.createStatement()) { s.execute("ALTER TABLE reports ADD COLUMN " + column); }
+            try (Statement s = c.createStatement()) { s.execute("ALTER TABLE reports ADD COLUMN " + column); logStep(c, "reports." + column.split(" ")[0]); }
             catch (SQLException exists) { plugin.debug("Column: " + exists.getMessage()); }
         }
-        for (String index : new String[]{"tx_log_player ON tx_log (uuid, at)", "tx_log_at ON tx_log (at)", "mod_notes_player ON mod_notes (uuid, at)", "raid_log_actor ON raid_log (actor, at)", "raid_log_owner ON raid_log (owner, at)",
+        for (String index : new String[]{"tx_log_player ON tx_log (uuid, at)", "tx_log_at ON tx_log (at)", "mod_notes_player ON mod_notes (uuid, at)", "ip_log_hash ON ip_log (hash)", "contracts_hunter ON contracts (hunter)", "community_contrib_uuid ON community_contrib (uuid, claimed)", "appeals_player ON appeals (uuid, status)", "online_log_at ON online_log (at)", "raid_log_actor ON raid_log (actor, at)", "raid_log_owner ON raid_log (owner, at)",
                 "punishments_player ON punishments (uuid, type, active)", "deaths_player ON deaths (uuid, at)", "raid_log_pos ON raid_log (world, x, z)", "raid_log_at ON raid_log (at)"}) {
             try (Statement s = c.createStatement()) { s.execute("CREATE INDEX " + index); }
             catch (SQLException exists) { plugin.debug("Index: " + exists.getMessage()); }
@@ -108,6 +118,11 @@ public final class Database {
                 throw new CompletionException(e);
             }
         }, thread);
+    }
+
+    /** Remembers that a schema upgrade ran, for /csm metrics. */
+    private void logStep(Connection c, String name) throws SQLException {
+        exec(c, "INSERT INTO schema_log (name, at) VALUES (?, ?)", name, System.currentTimeMillis());
     }
 
     public CompletableFuture<Integer> update(String sql, Object... args) {

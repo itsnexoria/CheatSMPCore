@@ -7,8 +7,11 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import xyz.nexoria.cheatsmp.CheatSMPPlugin;
 import xyz.nexoria.cheatsmp.data.Database;
+import xyz.nexoria.cheatsmp.util.AuditTail;
 import xyz.nexoria.cheatsmp.util.Text;
+import xyz.nexoria.cheatsmp.util.TextWrap;
 
+import java.io.IOException;
 import java.util.*;
 
 /** Screens for staff notes, the staff report queue, and a player's own report status. */
@@ -33,18 +36,7 @@ public final class StaffTools {
     }
 
     private static List<String> wrap(String text) {
-        List<String> lines = new ArrayList<>();
-        StringBuilder line = new StringBuilder();
-        for (String word : safe(text).split(" ")) {
-            if (line.length() + word.length() > 34 && line.length() > 0) {
-                lines.add("<white>" + line);
-                line.setLength(0);
-            }
-            if (line.length() > 0) line.append(' ');
-            line.append(word);
-        }
-        if (line.length() > 0) lines.add("<white>" + line);
-        return lines;
+        return TextWrap.lines(text, 34).stream().map(line -> "<white>" + safe(line)).toList();
     }
 
     private static String ago(long at) {
@@ -156,5 +148,123 @@ public final class StaffTools {
             menu.button(49, Gui.back(), c -> plugin.hub.main(p));
             plugin.gui.show(p, menu);
         }, () -> Text.send(plugin, p, "db-error"));
+    }
+
+    // ---- audit log ----
+
+    private static final List<String> AUDIT_FILTERS = Arrays.asList(null, "ban", "mute", "note", "report", "appeal", "bounty", "farm-kill", "large balance", "rapid drops");
+
+    public void audit(Player staff, String text, int page) {
+        if (!staff.hasPermission("cheatsmp.admin.audit")) { Text.send(plugin, staff, "no-permission"); return; }
+        plugin.db.then(plugin.db.call(c -> {
+            try {
+                return AuditTail.read(plugin.getDataFolder().toPath().resolve("audit.log"), 200, text);
+            } catch (IOException e) {
+                return List.<String>of();
+            }
+        }), list -> {
+            if (!staff.isOnline()) return;
+            Gui.Page menu = plugin.gui.page("Audit log", 6);
+            int pages = Math.max(1, (list.size() + PER_PAGE - 1) / PER_PAGE), current = Math.max(0, Math.min(page, pages - 1));
+            menu.set(4, Gui.icon(Material.WRITABLE_BOOK, "<gold><bold>Audit log", "Newest first", text == null ? "Showing everything" : "Matching <white>" + safe(text)));
+            if (list.isEmpty()) menu.set(22, Gui.icon(Material.BARRIER, "<gray>Nothing matches"));
+            for (int i = 0; i < PER_PAGE && current * PER_PAGE + i < list.size(); i++) {
+                String line = list.get(current * PER_PAGE + i);
+                int space = line.indexOf(' ');
+                String when = space > 0 ? line.substring(0, space) : "";
+                String rest = space > 0 ? line.substring(space + 1) : line;
+                String shortTime = when.length() >= 19 ? when.substring(5, 10) + " " + when.substring(11, 19) : when;
+                menu.set(slot(i), Gui.icon(Material.PAPER, "<yellow>" + safe(shortTime), wrap(rest).toArray(String[]::new)));
+            }
+            int index = AUDIT_FILTERS.indexOf(text);
+            if (current > 0) menu.button(45, Gui.previous(), c -> audit(staff, text, current - 1));
+            menu.button(48, Gui.icon(Material.HOPPER, "<yellow>Filter: <white>" + (text == null ? "all" : text), "Click for the next filter", "Or use /csm audit <text>"),
+                    c -> audit(staff, AUDIT_FILTERS.get((index + 1) % AUDIT_FILTERS.size()), 0));
+            menu.button(49, Gui.back(), c -> plugin.staffMenu.open(staff, 0));
+            if (current + 1 < pages) menu.button(53, Gui.next(), c -> audit(staff, text, current + 1));
+            plugin.gui.show(staff, menu);
+        }, () -> Text.send(plugin, staff, "db-error"));
+    }
+
+    // ---- appeals ----
+
+    private record Appeal(String id, String name, String text, long at) {}
+
+    public void appeals(Player staff, int page) {
+        if (!staff.hasPermission("cheatsmp.admin.appeals")) { Text.send(plugin, staff, "no-permission"); return; }
+        plugin.db.then(plugin.db.call(c -> Database.query(c, "SELECT id, name, text, at FROM appeals WHERE status = 'open' ORDER BY at ASC LIMIT 200",
+                r -> new Appeal(r.getString(1), r.getString(2), r.getString(3), r.getLong(4)))), list -> {
+            if (!staff.isOnline()) return;
+            Gui.Page menu = plugin.gui.page("Appeals", 6);
+            int pages = Math.max(1, (list.size() + PER_PAGE - 1) / PER_PAGE), current = Math.max(0, Math.min(page, pages - 1));
+            menu.set(4, Gui.icon(Material.BELL, "<gold><bold>Appeals", list.size() + " waiting", "Oldest first"));
+            if (list.isEmpty()) menu.set(22, Gui.icon(Material.LIME_DYE, "<green>Nothing to review"));
+            for (int i = 0; i < PER_PAGE && current * PER_PAGE + i < list.size(); i++) {
+                Appeal a = list.get(current * PER_PAGE + i);
+                List<String> lore = new ArrayList<>();
+                lore.add("<dark_gray>" + ago(a.at()));
+                lore.add("");
+                lore.addAll(wrap(a.text()));
+                lore.add("");
+                lore.add("<green>▸ Left-click: approve and unmute");
+                lore.add("<red>Right-click: deny");
+                lore.add("<gray>Shift-click: view their notes");
+                menu.button(slot(i), Gui.icon(Material.PAPER, "<yellow>#" + a.id() + " <white>" + safe(a.name()), lore.toArray(String[]::new)), c -> {
+                    if (c.isShiftClick()) { plugin.staffMenu.player(staff, a.name()); return; }
+                    plugin.appeals.resolve(staff, a.id(), !c.isRightClick());
+                    Bukkit.getScheduler().runTaskLater(plugin, () -> appeals(staff, current), 10L);
+                });
+            }
+            if (current > 0) menu.button(45, Gui.previous(), c -> appeals(staff, current - 1));
+            menu.button(49, Gui.back(), c -> plugin.staffMenu.open(staff, 0));
+            if (current + 1 < pages) menu.button(53, Gui.next(), c -> appeals(staff, current + 1));
+            plugin.gui.show(staff, menu);
+        }, () -> Text.send(plugin, staff, "db-error"));
+    }
+
+    // ---- accounts that share an address ----
+
+    public void alts(Player staff, UUID uuid, String name) {
+        if (!staff.hasPermission("cheatsmp.admin.alts")) { Text.send(plugin, staff, "no-permission"); return; }
+        plugin.ipLog.alts(uuid, list -> {
+            if (!staff.isOnline()) return;
+            Gui.Page menu = plugin.gui.page("Alts: " + name, 6);
+            menu.set(4, Gui.icon(Material.COMPASS, "<gold><bold>" + safe(name), "Accounts that logged in from the same address", "Compared as one-way hashes"));
+            if (list.isEmpty()) menu.set(22, Gui.icon(Material.LIME_DYE, "<green>No linked accounts"));
+            for (int i = 0; i < list.size(); i++) {
+                var alt = list.get(i);
+                var head = new org.bukkit.inventory.ItemStack(Material.PLAYER_HEAD);
+                var meta = (org.bukkit.inventory.meta.SkullMeta) head.getItemMeta();
+                meta.setOwningPlayer(Bukkit.getOfflinePlayer(alt.uuid()));
+                head.setItemMeta(meta);
+                menu.button(slot(i), Gui.style(head, "<yellow>" + safe(alt.name()), List.of("Last seen " + ago(alt.lastSeen()), "", "<yellow>▸ Click to open the staff page")),
+                        c -> plugin.staffMenu.player(staff, alt.name()));
+            }
+            menu.button(49, Gui.back(), c -> plugin.staffMenu.player(staff, name));
+            plugin.gui.show(staff, menu);
+        }, () -> Text.send(plugin, staff, "db-error"));
+    }
+
+    // ---- punishment templates ----
+
+    public void templates(Player staff, String name) {
+        if (!staff.hasPermission("cheatsmp.admin.staffgui")) return;
+        Gui.Page menu = plugin.gui.page("Punish: " + name, 4);
+        var section = plugin.cfg("features").getConfigurationSection("moderation.templates");
+        int index = 0;
+        if (section != null) for (String id : section.getKeys(false)) {
+            if (index >= 14) break;
+            String command = section.getString(id + ".command", "").replace("{player}", name);
+            if (command.isEmpty()) continue;
+            Material icon = Material.matchMaterial(section.getString(id + ".icon", "PAPER"));
+            menu.button(slot(index++), Gui.icon(icon == null ? Material.PAPER : icon, "<red>" + section.getString(id + ".name", id), "Runs <white>/" + safe(command), "<yellow>▸ Click, then confirm"),
+                    c -> plugin.hub.confirm(staff, "/" + command, () -> {
+                        staff.closeInventory();
+                        staff.performCommand("cheatsmpcore:" + command);
+                    }, () -> templates(staff, name)));
+        }
+        if (index == 0) menu.set(13, Gui.icon(Material.BARRIER, "<gray>No templates set up", "Add them under moderation.templates in features.yml"));
+        menu.button(31, Gui.back(), c -> plugin.staffMenu.player(staff, name));
+        plugin.gui.show(staff, menu);
     }
 }

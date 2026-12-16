@@ -48,3 +48,32 @@ announcements:
     - "<gray>Check your reward track with <white>/playtime<gray>."
   # minutes before a scheduled event to remind everyone
   event-reminders: [10, 1]
+
+# accounts that logged in from the same address (stored as a salted one-way hash, never the address)
+alts:
+  retention-days: 90
+
+# seconds of damage shown in a player's death recap
+recap:
+  seconds: 15
+
+# one-click punishments for the staff menu; {player} is replaced
+moderation:
+  templates:
+    hacking:   { name: "Hacking",        icon: IRON_SWORD,   command: "ban {player} 7d Hacking" }
+    spam:      { name: "Chat spam",      icon: PAPER,        command: "mute {player} 1h Chat spam" }
+    abuse:     { name: "Abuse",          icon: BARRIER,      command: "mute {player} 1d Abuse of other players" }
+    griefing:  { name: "Rule breaking",  icon: TNT,          command: "warn {player} Breaking server rules" }
+    ban-evade: { name: "Ban evasion",    icon: BEDROCK,      command: "ban {player} perm Ban evasion" }
+
+# player-posted kill contracts: the reward is held when posted and paid, less tax, when a hunter finishes
+contracts:
+  min-reward: 500
+  max-reward: 1000000
+  default-hours: 24
+  max-hours: 72
+  max-kills: 25
+  max-open-per-player: 3
+  max-active: 1          # contracts one hunter can have accepted at once
+  tax-percent: 5
+
