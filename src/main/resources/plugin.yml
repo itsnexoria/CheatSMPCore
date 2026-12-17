@@ -57,6 +57,7 @@ commands:
   playtime: { description: Playtime reward track }
   recap: { description: What happened in your last fight }
   challenges: { description: Community challenges }
+  tournament: { description: Duel tournaments, aliases: [tourney] }
   contract: { description: Kill contracts, aliases: [contracts] }
   appeal: { description: Ask staff to review a punishment, usage: "/appeal <message>" }
   note: { description: Private staff notes, usage: "/note <player> [text] | delete <id>" }
@@ -95,6 +96,7 @@ permissions:
       cheatsmp.admin.alerts: true
       cheatsmp.admin.tx: true
       cheatsmp.admin.note: true
+      cheatsmp.admin.tournament: true
       cheatsmp.admin.audit: true
       cheatsmp.admin.metrics: true
       cheatsmp.admin.appeals: true
@@ -113,6 +115,7 @@ permissions:
   cheatsmp.admin.alerts: { default: op }
   cheatsmp.admin.tx: { default: op }
   cheatsmp.admin.note: { default: op }
+  cheatsmp.admin.tournament: { default: op }
   cheatsmp.admin.audit: { default: op }
   cheatsmp.admin.metrics: { default: op }
   cheatsmp.admin.appeals: { default: op }

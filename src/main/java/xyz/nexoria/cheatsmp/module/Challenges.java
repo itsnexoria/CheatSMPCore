@@ -104,9 +104,9 @@ public final class Challenges implements Listener {
 
     private void load(Active a) {
         plugin.db.then(plugin.db.call(c -> {
-            long[] row = Database.query(c, "SELECT progress, done FROM community WHERE period = ? AND stamp = ? AND id = ?",
+            long[] row = Database.query(c, "SELECT progress, done FROM community WHERE span = ? AND stamp = ? AND id = ?",
                     r -> new long[]{r.getLong(1), r.getLong(2)}, a.period, a.stamp, a.id).stream().findFirst().orElse(new long[]{0, 0});
-            List<Contribution> rows = Database.query(c, "SELECT uuid, name, amount, eligible, claimed, money, commands FROM community_contrib WHERE period = ? AND stamp = ? AND id = ?", r -> {
+            List<Contribution> rows = Database.query(c, "SELECT uuid, name, amount, eligible, claimed, money, commands FROM community_contrib WHERE span = ? AND stamp = ? AND id = ?", r -> {
                 Contribution x = new Contribution();
                 x.uuid = UUID.fromString(r.getString(1));
                 x.name = r.getString(2);
@@ -195,11 +195,11 @@ public final class Challenges implements Listener {
         for (Active a : active.values()) {
             if (!a.loaded || !a.dirty && a.contributions.values().stream().noneMatch(c -> c.dirty)) continue;
             a.dirty = false;
-            plugin.db.update("REPLACE INTO community (period, stamp, id, progress, done) VALUES (?,?,?,?,?)", a.period, a.stamp, a.id, a.progress, a.done ? 1 : 0);
+            plugin.db.update("REPLACE INTO community (span, stamp, id, progress, done) VALUES (?,?,?,?,?)", a.period, a.stamp, a.id, a.progress, a.done ? 1 : 0);
             for (Contribution c : a.contributions.values()) {
                 if (!c.dirty) continue;
                 c.dirty = false;
-                plugin.db.update("REPLACE INTO community_contrib (period, stamp, id, uuid, name, amount, eligible, claimed, money, commands) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                plugin.db.update("REPLACE INTO community_contrib (span, stamp, id, uuid, name, amount, eligible, claimed, money, commands) VALUES (?,?,?,?,?,?,?,?,?,?)",
                         a.period, a.stamp, a.id, c.uuid.toString(), c.name == null ? "?" : c.name, c.amount, c.eligible ? 1 : 0, c.claimed ? 1 : 0, c.money, c.commands);
             }
         }
@@ -224,12 +224,12 @@ public final class Challenges implements Listener {
     private void claimPending(Player p) {
         if (!plugin.enabled("challenges")) return;
         plugin.db.then(plugin.db.call(c -> {
-            List<Pending> rows = Database.query(c, "SELECT period, stamp, id, money, commands FROM community_contrib WHERE uuid = ? AND eligible = 1 AND claimed = 0",
+            List<Pending> rows = Database.query(c, "SELECT span, stamp, id, money, commands FROM community_contrib WHERE uuid = ? AND eligible = 1 AND claimed = 0",
                     r -> new Pending(r.getString(1), r.getString(2), r.getString(3), r.getDouble(4), r.getString(5)), p.getUniqueId().toString());
             List<Pending> won = new ArrayList<>();
             for (Pending row : rows) {
                 // only one claim can win this update
-                if (Database.exec(c, "UPDATE community_contrib SET claimed = 1 WHERE uuid = ? AND period = ? AND stamp = ? AND id = ? AND claimed = 0",
+                if (Database.exec(c, "UPDATE community_contrib SET claimed = 1 WHERE uuid = ? AND span = ? AND stamp = ? AND id = ? AND claimed = 0",
                         p.getUniqueId().toString(), row.period(), row.stamp(), row.id()) > 0) won.add(row);
             }
             return won;

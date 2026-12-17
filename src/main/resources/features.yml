@@ -77,3 +77,23 @@ contracts:
   max-active: 1          # contracts one hunter can have accepted at once
   tax-percent: 5
 
+# duel tournaments: single elimination, one match at a time in the duel arena (/csm must have the arena set)
+# Entry fees are held by the plugin and refunded if the tournament is cancelled or the server restarts mid-bracket.
+tournaments:
+  title: "Duel Tournament"
+  kit: ""                  # duel kit used in every match; empty = players' own gear
+  entry-fee: 0
+  min-players: 4
+  max-players: 16
+  signup-minutes: 5
+  prep-seconds: 20         # warning before each match
+  between-matches-seconds: 10
+  round-pause-seconds: 30
+  max-replays: 2           # a drawn or timed-out match is replayed this many times, then the higher seed advances
+  prizes: { first: 10000, second: 4000, third: 1500 }   # third is paid to each losing semi-finalist
+  pool-share: [0.6, 0.25, 0.15]                          # how the collected entry fees are split
+  champion-commands: []    # {player} is replaced
+  schedule:
+    times: []              # "HH:mm" server time, for example ["19:00", "21:30"]; signups open signup-minutes before
+    remind-minutes: [30, 10]
+

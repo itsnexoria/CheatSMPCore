@@ -79,8 +79,8 @@ public final class CommandNames {
             String module = module(name);
             if (command == null || (module != null && !plugin.enabled(module))) continue;
             known.put(prefix + name, command);
-            List<String> labels = new ArrayList<>(plugin.cfg("aliases").contains(name)
-                    ? plugin.cfg("aliases").getStringList(name) : List.of(name));
+            List<String> labels = new ArrayList<>(plugin.cfg("aliases").contains(name) ? plugin.cfg("aliases").getStringList(name) : List.of(name));
+            if (!plugin.cfg("aliases").contains(name)) labels.addAll(command.getAliases());
             // csm always stays, or nothing could be turned back on
             if (name.equals("csm") && !labels.contains(name) && !labels.contains("!" + name)) labels.add("!" + name);
             for (String raw : labels) {

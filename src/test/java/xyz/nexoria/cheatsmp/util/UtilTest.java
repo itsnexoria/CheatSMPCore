@@ -42,4 +42,26 @@ class UtilTest {
         assertEquals(List.of("t3 BAN carol"), AuditTail.read(file, 1, ""));
         assertTrue(AuditTail.read(dir.resolve("missing.log"), 5, null).isEmpty());
     }
+
+    @Test
+    void bracketOrderPutsTopSeedsFarApart() {
+        assertArrayEquals(new int[]{1, 2}, Bracket.order(2));
+        assertArrayEquals(new int[]{1, 4, 2, 3}, Bracket.order(4));
+        assertArrayEquals(new int[]{1, 8, 4, 5, 2, 7, 3, 6}, Bracket.order(8));
+        int[] sixteen = Bracket.order(16);
+        assertEquals(16, sixteen.length);
+        assertEquals(1, sixteen[0]);
+        assertEquals(16, sixteen[1]);
+        assertEquals(java.util.stream.IntStream.rangeClosed(1, 16).sum(), java.util.Arrays.stream(sixteen).sum());
+    }
+
+    @Test
+    void bracketSizeAndRounds() {
+        assertEquals(2, Bracket.size(1));
+        assertEquals(4, Bracket.size(3));
+        assertEquals(8, Bracket.size(5));
+        assertEquals(16, Bracket.size(16));
+        assertEquals(3, Bracket.rounds(8));
+        assertEquals(1, Bracket.rounds(2));
+    }
 }

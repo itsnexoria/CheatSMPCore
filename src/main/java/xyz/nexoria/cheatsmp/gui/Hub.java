@@ -131,6 +131,7 @@ public final class Hub {
                 entry("duels", Material.DIAMOND_SWORD, "<red>Duels", "1v1 with wagers, kits and spectating", () -> duels(p)),
                 entry("bounties", Material.GOLDEN_SWORD, "<gold>Bounties", "Put a price on someone's head", () -> bounties(p)),
                 entry(null, Material.DRAGON_HEAD, "<dark_red>Events", "KOTH, airdrops, bosses and more", () -> events(p)),
+                entry("tournaments", Material.TRIDENT, "<aqua>Tournaments", "Bracket duels with prizes", () -> plugin.tournamentMenu.open(p, -1)),
                 entry("challenges", Material.BEACON, "<gold>Community challenges", "Server-wide goals with shared rewards", () -> plugin.challenges.open(p)),
                 entry("killeffects", Material.FIREWORK_ROCKET, "<light_purple>Kill effects", "Choose what happens when you kill", () -> killEffects(p)));
         row(page, 2,

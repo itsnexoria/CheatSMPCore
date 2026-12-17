@@ -76,9 +76,10 @@ public final class Database {
             "mod_notes (id " + id + ", uuid VARCHAR(36) NOT NULL, name VARCHAR(16) NOT NULL, staff VARCHAR(16) NOT NULL, at BIGINT NOT NULL, note VARCHAR(300) NOT NULL)",
             "contracts (id VARCHAR(8) PRIMARY KEY, poster VARCHAR(36) NOT NULL, poster_name VARCHAR(16) NOT NULL, kind VARCHAR(8) NOT NULL, subject VARCHAR(40) NOT NULL, "
                 + "subject_id VARCHAR(36) NOT NULL, amount INT NOT NULL, reward DOUBLE NOT NULL, expires BIGINT NOT NULL, hunter VARCHAR(36) NOT NULL, hunter_name VARCHAR(16) NOT NULL, progress INT NOT NULL)",
-            "community (period VARCHAR(8) NOT NULL, stamp VARCHAR(12) NOT NULL, id VARCHAR(32) NOT NULL, progress BIGINT NOT NULL, done INT NOT NULL, PRIMARY KEY (period, stamp, id))",
-            "community_contrib (period VARCHAR(8) NOT NULL, stamp VARCHAR(12) NOT NULL, id VARCHAR(32) NOT NULL, uuid VARCHAR(36) NOT NULL, name VARCHAR(16) NOT NULL, amount BIGINT NOT NULL, "
-                + "eligible INT NOT NULL, claimed INT NOT NULL, money DOUBLE NOT NULL, commands VARCHAR(500) NOT NULL, PRIMARY KEY (period, stamp, id, uuid))",
+            "community (span VARCHAR(8) NOT NULL, stamp VARCHAR(12) NOT NULL, id VARCHAR(32) NOT NULL, progress BIGINT NOT NULL, done INT NOT NULL, PRIMARY KEY (span, stamp, id))",
+            "community_contrib (span VARCHAR(8) NOT NULL, stamp VARCHAR(12) NOT NULL, id VARCHAR(32) NOT NULL, uuid VARCHAR(36) NOT NULL, name VARCHAR(16) NOT NULL, amount BIGINT NOT NULL, "
+                + "eligible INT NOT NULL, claimed INT NOT NULL, money DOUBLE NOT NULL, commands VARCHAR(500) NOT NULL, PRIMARY KEY (span, stamp, id, uuid))",
+            "tournament_log (at BIGINT NOT NULL, title VARCHAR(40) NOT NULL, champion VARCHAR(16) NOT NULL, runner_up VARCHAR(16) NOT NULL, players INT NOT NULL, pool DOUBLE NOT NULL)",
             "ip_log (uuid VARCHAR(36) NOT NULL, hash VARCHAR(32) NOT NULL, name VARCHAR(16) NOT NULL, last_seen BIGINT NOT NULL, PRIMARY KEY (uuid, hash))",
             "appeals (id " + id + ", uuid VARCHAR(36) NOT NULL, name VARCHAR(16) NOT NULL, at BIGINT NOT NULL, text VARCHAR(300) NOT NULL, "
                 + "status VARCHAR(10) NOT NULL DEFAULT 'open', handler VARCHAR(16) NOT NULL DEFAULT '', outcome VARCHAR(200) NOT NULL DEFAULT '', notified INT NOT NULL DEFAULT 1)",

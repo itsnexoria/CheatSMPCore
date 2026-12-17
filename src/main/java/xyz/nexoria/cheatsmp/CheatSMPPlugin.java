@@ -19,6 +19,7 @@ import xyz.nexoria.cheatsmp.gui.KitEditor;
 import xyz.nexoria.cheatsmp.gui.OrderMenu;
 import xyz.nexoria.cheatsmp.gui.StaffMenu;
 import xyz.nexoria.cheatsmp.gui.StaffTools;
+import xyz.nexoria.cheatsmp.gui.TournamentMenu;
 import xyz.nexoria.cheatsmp.command.ModCommands;
 import xyz.nexoria.cheatsmp.gui.Menus;
 import xyz.nexoria.cheatsmp.command.PlayerCommands;
@@ -92,6 +93,8 @@ public final class CheatSMPPlugin extends JavaPlugin {
     public ContractModule contracts;
     public ContractMenu contractMenu;
     public Challenges challenges;
+    public Tournaments tournaments;
+    public TournamentMenu tournamentMenu;
     public IpLog ipLog;
     public Recap recap;
     public Appeals appeals;
@@ -152,6 +155,8 @@ public final class CheatSMPPlugin extends JavaPlugin {
             contracts = new ContractModule(this);
             contractMenu = new ContractMenu(this);
             challenges = new Challenges(this);
+            tournaments = new Tournaments(this);
+            tournamentMenu = new TournamentMenu(this);
             ipLog = new IpLog(this);
             recap = new Recap(this);
             appeals = new Appeals(this);
@@ -199,7 +204,7 @@ public final class CheatSMPPlugin extends JavaPlugin {
         Bukkit.getScheduler().runTaskTimer(this, travel::tick, 10L, 10L);
         Bukkit.getScheduler().runTaskTimer(this, fun::tick, 20L, 20L);
         Bukkit.getScheduler().runTaskTimer(this, () -> { duelExtras.tick(); indicators.tick(); }, 20L, 20L);
-        Bukkit.getScheduler().runTaskTimer(this, () -> { shop.recover(); shop.save(); recruits.tick(); engagement.tickMinute(); metrics.tickMinute(); contracts.tickMinute(); challenges.tickMinute(); teamPerks.flush(); rankings.snapshotAll(); }, 1200L, 1200L);
+        Bukkit.getScheduler().runTaskTimer(this, () -> { shop.recover(); shop.save(); recruits.tick(); engagement.tickMinute(); metrics.tickMinute(); contracts.tickMinute(); challenges.tickMinute(); tournaments.tickMinute(); teamPerks.flush(); rankings.snapshotAll(); }, 1200L, 1200L);
         ModCommands modCommands = new ModCommands(this);
         for (String name : ModCommands.NAMES) {
             getCommand(name).setExecutor(modCommands);
@@ -230,6 +235,7 @@ public final class CheatSMPPlugin extends JavaPlugin {
         if (combatLog != null) combatLog.stopAll();
         if (holograms != null) holograms.stopAll();
         if (fun != null) fun.stopAll();
+        if (tournaments != null) tournaments.shutdown();
         if (challenges != null) challenges.flush();
         if (data != null) data.saveAll();
         if (db != null) db.close();

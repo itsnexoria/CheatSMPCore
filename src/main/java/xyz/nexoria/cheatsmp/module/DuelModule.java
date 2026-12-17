@@ -33,6 +33,9 @@ public final class DuelModule implements Listener {
         boolean arena;
         List<String> escrow;
         int seconds;
+        // tournament matches: no rematch prompt or broadcast, and the tournament hears the result
+        java.util.function.Consumer<UUID> onEnd;
+        boolean quiet, ended;
     }
 
     private final CheatSMPPlugin plugin;
@@ -112,7 +115,36 @@ public final class DuelModule implements Listener {
     }
 
     private void start(Player a, Player b, double wager, String kit, List<String> escrow) {
+        start(a, b, wager, kit, escrow, null);
+    }
+
+    /** True if both locations of the duel arena are set up. */
+    public boolean arenaReady() {
+        return arena("a") != null && arena("b") != null;
+    }
+
+    /**
+     * Starts a tournament match in the arena. onEnd gets the winner, or null for a draw.
+     * Returns false if it could not start (someone is already in a duel, dead or offline).
+     */
+    public boolean startMatch(Player a, Player b, String kit, java.util.function.Consumer<UUID> onEnd) {
+        if (!arenaReady() || inDuel(a) || inDuel(b) || starting.contains(a.getUniqueId()) || starting.contains(b.getUniqueId())
+                || a.isDead() || b.isDead() || a.equals(b)) return false;
+        plugin.combat.clear(a);
+        plugin.combat.clear(b);
+        return start(a, b, 0, kit, List.of(), onEnd);
+    }
+
+    /** Ends the duel this player is in as a draw, for example when a tournament is cancelled. */
+    public void cancelMatch(UUID player) {
+        Duel d = duels.get(player);
+        if (d != null) end(d, null);
+    }
+
+    private boolean start(Player a, Player b, double wager, String kit, List<String> escrow, java.util.function.Consumer<UUID> onEnd) {
         Duel d = new Duel();
+        d.onEnd = onEnd;
+        d.quiet = onEnd != null;
         d.a = a.getUniqueId();
         d.b = b.getUniqueId();
         d.wager = wager;
@@ -141,16 +173,24 @@ public final class DuelModule implements Listener {
                 plugin.wallet.pay(List.of(escrow.get(0)), d.a, wager);
                 plugin.wallet.pay(List.of(escrow.get(1)), d.b, wager);
             }
-            return;
+            return false;
         }
         duels.put(d.a, d);
         duels.put(d.b, d);
         Text.send(plugin, a, "duel-start", "player", b.getName());
         Text.send(plugin, b, "duel-start", "player", a.getName());
+        return true;
     }
 
     /** winner == null is a draw. */
     private void end(Duel d, UUID winner) {
+        if (d.ended) return;
+        d.ended = true;
+        finish(d, winner);
+        if (d.onEnd != null) d.onEnd.accept(winner);
+    }
+
+    private void finish(Duel d, UUID winner) {
         duels.remove(d.a);
         duels.remove(d.b);
         sendBack(d, d.a);
@@ -159,6 +199,7 @@ public final class DuelModule implements Listener {
             Player p = Bukkit.getPlayer(id);
             if (p == null) continue;
             plugin.duelExtras.restore(p);
+            if (d.quiet) continue;
             rematches.put(id, new Request(id.equals(d.a) ? d.b : d.a, d.wager, d.kit, System.currentTimeMillis() + 60_000));
             p.sendMessage(Text.msg(plugin, "rematch"));
         }
@@ -178,7 +219,7 @@ public final class DuelModule implements Listener {
         Player won = Bukkit.getPlayer(winner);
         UUID loser = winner.equals(d.a) ? d.b : d.a;
         boolean counted = rate(winner, loser);
-        Text.broadcast(plugin, "duel-win", "winner", Bukkit.getOfflinePlayer(winner).getName(), "loser", Bukkit.getOfflinePlayer(loser).getName(), "amount", prize);
+        if (!d.quiet) Text.broadcast(plugin, "duel-win", "winner", Bukkit.getOfflinePlayer(winner).getName(), "loser", Bukkit.getOfflinePlayer(loser).getName(), "amount", prize);
         // uncounted wins (same address, repeat pair) give no quest or team progress
         if (won != null && counted) plugin.quests.progress(won, "DUEL", 1);
     }
