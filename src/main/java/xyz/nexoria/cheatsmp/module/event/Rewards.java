@@ -15,6 +15,11 @@ public final class Rewards {
         for (String command : reward.getStringList("commands")) {
             Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command.replace("{player}", player.getName()));
         }
+    }
+
+    /** A reward for taking part in an event: also counts toward EVENT quests and challenges. */
+    public static void participation(CheatSMPPlugin plugin, Player player, ConfigurationSection reward) {
+        give(plugin, player, reward);
         if (plugin.enabled("objectives")) plugin.quests.progress(player, "EVENT", 1);
     }
 }

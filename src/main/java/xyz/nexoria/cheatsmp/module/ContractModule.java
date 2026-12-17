@@ -219,7 +219,7 @@ public final class ContractModule {
     }
 
     public void onMobKill(Player killer, EntityType type) {
-        if (!plugin.enabled("contracts")) return;
+        if (contracts.isEmpty() || !plugin.enabled("contracts")) return;
         for (Contract k : List.copyOf(contracts.values())) {
             if (k.kind.equals("MOB") && killer.getUniqueId().equals(k.hunter) && k.subject.equals(type.name())) advance(k, killer);
         }

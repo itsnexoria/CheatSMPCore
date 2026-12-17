@@ -29,7 +29,7 @@ public final class Engagement implements Listener {
     private static final int RECENT_CHUNKS = 16;
 
     private final CheatSMPPlugin plugin;
-    private final NamespacedKey claimedKey;
+    private final NamespacedKey claimedKey, seededKey;
     private final Map<UUID, ArrayDeque<Long>> chunks = new HashMap<>();
     private final Map<String, Long> reminded = new HashMap<>();
     private int minutes, rotation;
@@ -37,6 +37,7 @@ public final class Engagement implements Listener {
     public Engagement(CheatSMPPlugin plugin) {
         this.plugin = plugin;
         this.claimedKey = new NamespacedKey(plugin, "playtime_claimed");
+        this.seededKey = new NamespacedKey(plugin, "playtime_seeded");
     }
 
     private ConfigurationSection config() {
@@ -130,6 +131,17 @@ public final class Engagement implements Listener {
     private void claimDue(Player p) {
         Set<String> done = claimed(p);
         long minutes = p.getStatistic(Statistic.PLAY_ONE_MINUTE) / 1200L;
+        // players who already had hours when this was switched on would otherwise be paid every milestone at once
+        if (!p.getPersistentDataContainer().has(seededKey, PersistentDataType.BYTE)) {
+            p.getPersistentDataContainer().set(seededKey, PersistentDataType.BYTE, (byte) 1);
+            if (!config().getBoolean("playtime-rewards.pay-past-playtime", false)) {
+                for (String id : milestones()) {
+                    if (minutes >= config().getLong("playtime-rewards.milestones." + id + ".hours") * 60) done.add(id);
+                }
+                p.getPersistentDataContainer().set(claimedKey, PersistentDataType.STRING, String.join(",", done));
+                return;
+            }
+        }
         for (String id : milestones()) {
             ConfigurationSection m = config().getConfigurationSection("playtime-rewards.milestones." + id);
             if (m == null || done.contains(id) || minutes < m.getLong("hours") * 60) continue;

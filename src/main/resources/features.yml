@@ -17,6 +17,8 @@ confirm:
 
 # every player earns these from total time on the server; claimed automatically
 playtime-rewards:
+  # false: hours played before this was switched on earn nothing; true: pay every milestone already reached
+  pay-past-playtime: false
   milestones:
     first-hour:  { hours: 1,   name: "First hour",     icon: CLOCK,            money: 500 }
     regular:     { hours: 5,   name: "Regular",        icon: COMPASS,          money: 2000 }

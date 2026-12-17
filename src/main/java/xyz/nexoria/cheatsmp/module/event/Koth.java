@@ -75,7 +75,7 @@ final class Koth extends GameEvent {
         }
         if (leader != null && held >= capture) {
             Text.announce(plugin, "koth-win", "player", leader.getName());
-            Rewards.give(plugin, leader, config().getConfigurationSection("reward"));
+            Rewards.participation(plugin, leader, config().getConfigurationSection("reward"));
             plugin.quests.progress(leader, "KOTH", 1);
             stop();
         } else if (seconds >= config().getInt("timeout-seconds")) {

@@ -315,13 +315,20 @@ public final class Tournaments {
     // ---- ending early ----
 
     public void cancel(String reason) {
+        cancel(reason, true);
+    }
+
+    private void cancel(String reason, boolean endMatches) {
         if (phase == Phase.IDLE) return;
         generation++;
-        for (List<Match> matches : rounds) {
-            for (Match m : matches) {
-                if (!m.live) continue;
-                plugin.duels.cancelMatch(m.a.id);
-                plugin.duels.cancelMatch(m.b.id);
+        // on shutdown the duel module restores everyone itself, and tasks can no longer be scheduled
+        if (endMatches) {
+            for (List<Match> matches : rounds) {
+                for (Match m : matches) {
+                    if (!m.live) continue;
+                    plugin.duels.cancelMatch(m.a.id);
+                    plugin.duels.cancelMatch(m.b.id);
+                }
             }
         }
         for (Entrant e : entrants.values()) refund(e);
@@ -331,7 +338,7 @@ public final class Tournaments {
 
     /** Server stopping: fees go back, because nothing is kept across a restart. */
     public void shutdown() {
-        if (phase != Phase.IDLE) cancel("the server is restarting");
+        if (phase != Phase.IDLE) cancel("the server is restarting", false);
     }
 
     private void reset() {

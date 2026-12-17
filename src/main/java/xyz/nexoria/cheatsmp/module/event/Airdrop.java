@@ -94,6 +94,7 @@ final class Airdrop extends GameEvent {
                 || !c.getBlock().equals(chest)) return;
         looted = true;
         plugin.quests.progress(p, "AIRDROP", 1);
+        if (plugin.enabled("objectives")) plugin.quests.progress(p, "EVENT", 1);
         Text.announce(plugin, "airdrop-looted", "player", p.getName());
     }
 

@@ -79,7 +79,7 @@ final class Boss extends GameEvent {
         for (var entry : damage.entrySet()) {
             Player p = Bukkit.getPlayer(entry.getKey());
             if (p == null || entry.getValue() < needed) continue;
-            Rewards.give(plugin, p, config().getConfigurationSection("reward"));
+            Rewards.participation(plugin, p, config().getConfigurationSection("reward"));
             plugin.quests.progress(p, "BOSS", 1);
             if (entry.getValue() > most) {
                 most = entry.getValue();

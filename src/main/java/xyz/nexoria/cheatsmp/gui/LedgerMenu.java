@@ -11,7 +11,7 @@ import java.util.*;
 
 /** Transaction history: the player's own, or any player's for staff. Filter cycles through sources. */
 public final class LedgerMenu {
-    private static final List<String> TYPES = Arrays.asList(null, "shop", "order", "bounty", "wager", "kill", "event", "quest", "teleport");
+    private static final List<String> TYPES = Arrays.asList(null, "shop", "order", "bounty", "wager", "kill", "event", "quest", "teleport", "contract", "challenge", "tournaments");
     private static final int PER_PAGE = 28;
     private final CheatSMPPlugin plugin;
 
