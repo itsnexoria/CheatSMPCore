@@ -19,6 +19,7 @@ import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.persistence.PersistentDataType;
 import xyz.nexoria.cheatsmp.CheatSMPPlugin;
+import xyz.nexoria.cheatsmp.command.CommandNames;
 import xyz.nexoria.cheatsmp.gui.Gui;
 import xyz.nexoria.cheatsmp.util.Text;
 
@@ -63,7 +64,7 @@ public final class Engagement implements Listener {
         for (Map<?, ?> tip : config().getMapList("guide.tips")) {
             String text = Objects.toString(tip.get("text"), ""), command = Objects.toString(tip.get("command"), ""), hover = Objects.toString(tip.get("hover"), "");
             Component line = Text.mini(text);
-            if (!command.isEmpty()) line = line.clickEvent(ClickEvent.runCommand(command.startsWith("/") ? command : "/" + command));
+            if (!command.isEmpty()) line = line.clickEvent(ClickEvent.runCommand("/" + CommandNames.resolve(command)));
             if (!hover.isEmpty()) line = line.hoverEvent(HoverEvent.showText(Text.mini("<gray>" + hover)));
             p.sendMessage(line);
         }
@@ -83,7 +84,7 @@ public final class Engagement implements Listener {
             int slot = 10 + i + (i / 7) * 2;
             page.button(slot, Gui.icon(icon == null ? Material.COMPASS : icon, name, hover, command.isEmpty() ? "" : "<white>" + command, "<yellow>▸ Click to try it"), c -> {
                 p.closeInventory();
-                if (!command.isEmpty()) p.performCommand(command.startsWith("/") ? command.substring(1) : command);
+                if (!command.isEmpty()) p.performCommand(CommandNames.resolve(command));
             });
         }
         page.button(31, Gui.back(), c -> plugin.hub.main(p));

@@ -7,6 +7,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.SkullMeta;
 import xyz.nexoria.cheatsmp.CheatSMPPlugin;
+import xyz.nexoria.cheatsmp.command.CommandNames;
 import xyz.nexoria.cheatsmp.module.Board;
 import xyz.nexoria.cheatsmp.module.ContractModule.Contract;
 import xyz.nexoria.cheatsmp.util.Text;
@@ -78,9 +79,9 @@ public final class ContractMenu {
         menu.button(48, Gui.icon(Material.ANVIL, "<green>Post a contract", "Reward is held until it ends", "<yellow>▸ Click, then finish the command"), c -> {
             p.closeInventory();
             p.sendMessage(Text.mini("<gray>Click to start: <yellow>/contract post player <name> 1 5000 24")
-                    .clickEvent(ClickEvent.suggestCommand("/contract post player ")));
+                    .clickEvent(ClickEvent.suggestCommand("/" + CommandNames.label("contract") + " post player ")));
             p.sendMessage(Text.mini("<gray>Or a mob: <yellow>/contract post mob zombie 50 3000 24")
-                    .clickEvent(ClickEvent.suggestCommand("/contract post mob ")));
+                    .clickEvent(ClickEvent.suggestCommand("/" + CommandNames.label("contract") + " post mob ")));
         });
         menu.button(49, Gui.back(), c -> plugin.hub.main(p));
         if (current + 1 < pages) menu.button(53, Gui.next(), c -> open(p, mine, current + 1));

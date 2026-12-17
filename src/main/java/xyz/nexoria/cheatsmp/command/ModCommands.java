@@ -44,7 +44,7 @@ public final class ModCommands implements TabExecutor {
                 if (s instanceof Player p) plugin.staffMenu.open(p, 0); else Text.send(plugin, s, "players-only");
             }
             case "warn" -> {
-                if (a.length < 2) usage(s, "/warn <player> <reason>");
+                if (a.length < 2) usage(s, "/cwarn <player> <reason>");
                 else plugin.moderation.punish(s, "warn", a[0], 0, join(a, 1));
             }
             case "mute", "ban" -> {
@@ -57,7 +57,7 @@ public final class ModCommands implements TabExecutor {
             }
             case "note" -> plugin.notes.command(s, a);
             case "history" -> {
-                if (a.length == 1) plugin.moderation.history(s, a[0]); else usage(s, "/history <player>");
+                if (a.length == 1) plugin.moderation.history(s, a[0]); else usage(s, "/chistory <player>");
             }
             default -> { return false; }
         }

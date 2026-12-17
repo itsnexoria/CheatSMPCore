@@ -45,9 +45,9 @@ announcements:
   interval-minutes: 10
   prefix: "<dark_red><bold>CheatSMP</bold> <dark_gray>» "
   messages:
-    - "<gray>Open the main menu any time with <white>/menu<gray>."
-    - "<gray>New here? Type <white>/guide<gray> for clickable tips."
-    - "<gray>Check your reward track with <white>/playtime<gray>."
+    - "<gray>Open the main menu any time with <white>/cmenu<gray>."
+    - "<gray>New here? Type <white>/cguide<gray> for clickable tips."
+    - "<gray>Check your reward track with <white>/cplaytime<gray>."
   # minutes before a scheduled event to remind everyone
   event-reminders: [10, 1]
 
@@ -98,4 +98,13 @@ tournaments:
   schedule:
     times: []              # "HH:mm" server time, for example ["19:00", "21:30"]; signups open signup-minutes before
     remind-minutes: [30, 10]
+
+# the shared team bank (/cteam bank)
+team-bank:
+  deposit: members          # members | owner
+  withdraw: allowed         # owner | allowed (the owner plus members the owner picks) | members
+  min-deposit: 100
+  max-balance: 10000000
+  withdraw-cooldown-seconds: 60   # not applied to the owner
+  presets: [1000, 5000, 25000, 100000, 500000]
 

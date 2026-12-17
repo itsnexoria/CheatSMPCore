@@ -6,6 +6,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import xyz.nexoria.cheatsmp.CheatSMPPlugin;
+import xyz.nexoria.cheatsmp.command.CommandNames;
 import xyz.nexoria.cheatsmp.data.Database;
 import xyz.nexoria.cheatsmp.util.AuditTail;
 import xyz.nexoria.cheatsmp.util.Text;
@@ -74,8 +75,8 @@ public final class StaffTools {
             if (current > 0) menu.button(45, Gui.previous(), c -> notes(staff, uuid, name, current - 1));
             menu.button(47, Gui.icon(Material.WRITABLE_BOOK, "<green>Add a note", "Type it in chat", "<yellow>▸ Click, then press Enter"), c -> {
                 staff.closeInventory();
-                staff.sendMessage(Text.mini("<gray>Click here and finish the note: <yellow>/note " + name + " ...")
-                        .clickEvent(ClickEvent.suggestCommand("/note " + name + " ")));
+                staff.sendMessage(Text.mini("<gray>Click here and finish the note: <yellow>/cnote " + name + " ...")
+                        .clickEvent(ClickEvent.suggestCommand("/" + CommandNames.label("note") + " " + name + " ")));
             });
             menu.button(49, Gui.back(), c -> plugin.staffMenu.player(staff, name));
             if (current + 1 < pages) menu.button(53, Gui.next(), c -> notes(staff, uuid, name, current + 1));

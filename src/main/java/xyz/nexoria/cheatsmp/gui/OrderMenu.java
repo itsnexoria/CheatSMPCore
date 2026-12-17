@@ -74,7 +74,7 @@ public final class OrderMenu implements Listener {
         if (menu.page > 0) menu.inventory.setItem(45, Gui.previous());
         menu.inventory.setItem(49, Gui.back());
         menu.inventory.setItem(48, item(Material.HOPPER, "Sort: " + menu.sort, List.of()));
-        menu.inventory.setItem(50, item(Material.COMPASS, "Filter: " + menu.filter, List.of("Search: /order search <item>")));
+        menu.inventory.setItem(50, item(Material.COMPASS, "Filter: " + menu.filter, List.of("Search: /corder search <item>")));
         if ((menu.page + 1) * 45 < list.size()) menu.inventory.setItem(53, Gui.next());
         Gui.frame(plugin, menu.inventory, 45, 54);
     }

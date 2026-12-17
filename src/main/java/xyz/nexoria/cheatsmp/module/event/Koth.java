@@ -24,6 +24,12 @@ final class Koth extends GameEvent {
     }
 
     @Override
+    String problem() {
+        return Bukkit.getWorld(plugin.cfg("locations").getString("koth.world", "")) == null
+                ? "the hill is not set: stand on it and run /csm koth set <radius>" : null;
+    }
+
+    @Override
     boolean begin() {
         var c = plugin.cfg("locations");
         World world = Bukkit.getWorld(c.getString("koth.world", ""));

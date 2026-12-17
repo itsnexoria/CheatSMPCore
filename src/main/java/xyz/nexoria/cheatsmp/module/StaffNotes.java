@@ -30,7 +30,7 @@ public final class StaffNotes {
             return;
         }
         if (a.length == 0) {
-            Text.send(plugin, s, "usage", "text", "/note <player> [text] | /note delete <id>");
+            Text.send(plugin, s, "usage", "text", "/cnote <player> [text] | /cnote delete <id>");
             return;
         }
         plugin.data.find(a[0], d -> {

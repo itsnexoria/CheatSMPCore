@@ -76,6 +76,7 @@ public final class TeamModule implements Listener {
     }
 
     private void leave(UUID id) {
+        if (plugin.teamBank != null) plugin.teamBank.forget(id);
         members.remove(id);
         plugin.db.update("DELETE FROM team_members WHERE uuid = ?", id.toString());
     }
@@ -123,8 +124,13 @@ public final class TeamModule implements Listener {
                 plugin.teamPerks.closeViewers(Bukkit.getPlayer(target));
                 leave(target);
             }
+            case "bank" -> {
+                if (team == null) Text.send(plugin, p, "busy"); else plugin.teamBank.command(p, a);
+                return;
+            }
             case "disband" -> {
                 if (!owner || !plugin.teamPerks.remove(name)) { Text.send(plugin, p, "busy"); return; }
+                plugin.teamBank.onDisband(name, team.owner);
                 List.copyOf(members.entrySet()).stream().filter(e -> e.getValue().equals(name)).forEach(e -> leave(e.getKey()));
                 teams.remove(name);
                 invites.values().forEach(s -> s.remove(name));
@@ -162,7 +168,7 @@ public final class TeamModule implements Listener {
                 return;
             }
             case "info" -> {
-                if (team == null) { Text.send(plugin, p, "usage", "text", "/team create|invite|join|leave|kick|disband|sethome|home|ff|vault|level|top, /tc <message>"); return; }
+                if (team == null) { Text.send(plugin, p, "usage", "text", "/cteam create|invite|join|leave|kick|disband|sethome|home|ff|vault|bank|level|top, /ctc <message>"); return; }
                 Text.send(plugin, p, "team-info", "name", name, "owner", Bukkit.getOfflinePlayer(team.owner).getName(), "ff", team.friendlyFire ? "on" : "off",
                         "members", String.join(", ", members.entrySet().stream().filter(e -> e.getValue().equals(name))
                                 .map(e -> String.valueOf(Bukkit.getOfflinePlayer(e.getKey()).getName())).toList()));

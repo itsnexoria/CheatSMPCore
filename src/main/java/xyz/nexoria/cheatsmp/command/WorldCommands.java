@@ -131,11 +131,12 @@ final class WorldCommands {
             }
             case "event" -> {
                 if (a.length != 3 || !(arg.equals("start") || arg.equals("stop"))) { usage(s); return; }
-                if (plugin.events.set(a[2].toLowerCase(Locale.ROOT), arg.equals("start"))) {
+                String why = plugin.events.set(a[2].toLowerCase(Locale.ROOT), arg.equals("start"));
+                if (why == null) {
                     Text.send(plugin, s, "done");
                     plugin.audit(s.getName() + " event " + arg + " " + a[2]);
                 } else {
-                    s.sendMessage(Component.text("Could not start: unknown, disabled, already running or location not set."));
+                    s.sendMessage(Component.text("Could not " + arg + " " + a[2] + ": " + why + "."));
                 }
             }
             case "untag" -> {

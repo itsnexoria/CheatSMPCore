@@ -180,7 +180,7 @@ public final class OrderModule {
 
     public void list(Player p, boolean own) {
         var shown = orders.values().stream().filter(o -> own ? o.owner.equals(p.getUniqueId()) : o.remaining > 0).limit(20).toList();
-        if (shown.isEmpty()) p.sendMessage(Component.text("No orders. /order create <item> <amount> <price each>"));
+        if (shown.isEmpty()) p.sendMessage(Component.text("No orders. /corder create <item> <amount> <price each>"));
         for (Order o : shown) {
             var line = Text.msg(plugin, "order-line", "id", o.id, "amount", own ? o.remaining + " open, " + o.delivered + " waiting" : o.remaining,
                     "item", o.material.name(), "price", o.price, "player", o.ownerName);

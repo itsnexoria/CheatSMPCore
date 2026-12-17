@@ -70,7 +70,7 @@ public final class ExtraCommands implements TabExecutor {
             case "playtime" -> plugin.engagement.open(p);
             case "report" -> {
                 if (first.equals("status")) { if (plugin.enabled("gui")) plugin.staffTools.myReports(p); else plugin.staff.myReports(p); }
-                else if (a.length < 2) Text.send(plugin, p, "usage", "text", "/report <player> <reason> | /report status");
+                else if (a.length < 2) Text.send(plugin, p, "usage", "text", "/creport <player> <reason> | /creport status");
                 else plugin.staff.report(p, a[0], String.join(" ", Arrays.copyOfRange(a, 1, a.length)));
             }
             case "sb" -> plugin.fun.toggleSidebar(p);

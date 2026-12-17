@@ -71,7 +71,7 @@ public final class DuelModule implements Listener {
         if (from.equals(to) || !free(from) || !free(to) || (!kit.isEmpty() && !plugin.duelExtras.kits().contains(kit))) { Text.send(plugin, from, "busy"); return; }
         requests.put(to.getUniqueId(), new Request(from.getUniqueId(), Math.floor(wager), kit, System.currentTimeMillis() + 60_000));
         Text.send(plugin, to, "duel-request", "player", from.getName() + (kit.isEmpty() ? "" : " [" + kit + " kit]"), "amount", Math.floor(wager));
-        if (!kit.isEmpty()) Text.send(plugin, to, "usage", "text", "/duel accept " + from.getName());
+        if (!kit.isEmpty()) Text.send(plugin, to, "usage", "text", "/cduel accept " + from.getName());
         Text.send(plugin, from, "duel-sent");
     }
 

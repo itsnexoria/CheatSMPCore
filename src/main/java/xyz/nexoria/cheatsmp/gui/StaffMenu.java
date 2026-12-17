@@ -13,6 +13,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.SkullMeta;
 import org.jetbrains.annotations.NotNull;
 import xyz.nexoria.cheatsmp.CheatSMPPlugin;
+import xyz.nexoria.cheatsmp.command.CommandNames;
 
 import java.util.HashMap;
 import java.util.List;
@@ -105,7 +106,7 @@ public final class StaffMenu implements Listener {
 
     private void run(Player staff, String command) {
         staff.closeInventory();
-        staff.performCommand(command);
+        staff.performCommand(CommandNames.resolve(command));
     }
 
     @EventHandler

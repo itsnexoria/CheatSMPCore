@@ -64,4 +64,19 @@ class UtilTest {
         assertEquals(3, Bracket.rounds(8));
         assertEquals(1, Bracket.rounds(2));
     }
+
+    @Test
+    void amountsUnderstandSuffixesAndRejectJunk() {
+        assertEquals(1500, Amounts.parse("1500"));
+        assertEquals(1500, Amounts.parse("1.5k"));
+        assertEquals(2_000_000, Amounts.parse("2M"));
+        assertEquals(1_000_000_000, Amounts.parse("1b"));
+        assertEquals(12_345.68, Amounts.parse("12,345.678"));
+        assertTrue(Double.isNaN(Amounts.parse("-5")));
+        assertTrue(Double.isNaN(Amounts.parse("0")));
+        assertTrue(Double.isNaN(Amounts.parse("abc")));
+        assertTrue(Double.isNaN(Amounts.parse("1e9")));
+        assertTrue(Double.isNaN(Amounts.parse("")));
+        assertTrue(Double.isNaN(Amounts.parse(null)));
+    }
 }

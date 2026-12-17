@@ -101,9 +101,13 @@ public final class CombatModule implements Listener {
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onCommand(PlayerCommandPreprocessEvent e) {
         if (!tagged(e.getPlayer())) return;
-        String label = e.getMessage().substring(1).split(" ", 2)[0].toLowerCase(Locale.ROOT);
-        label = label.substring(label.indexOf(':') + 1);
-        if (plugin.cfg("combat").getStringList("blocked-commands").contains(label)) deny(e.getPlayer(), e);
+        String typed = e.getMessage().substring(1).split(" ", 2)[0].toLowerCase(Locale.ROOT);
+        String label = typed.substring(typed.indexOf(':') + 1);
+        // our own commands are matched by their real name, so /chome is blocked like /home
+        var command = Bukkit.getCommandMap().getCommand(typed);
+        String name = command instanceof org.bukkit.command.PluginCommand owned && owned.getPlugin() == plugin ? command.getName() : label;
+        var blocked = plugin.cfg("combat").getStringList("blocked-commands");
+        if (blocked.contains(label) || blocked.contains(name)) deny(e.getPlayer(), e);
     }
 
     @EventHandler(ignoreCancelled = true)

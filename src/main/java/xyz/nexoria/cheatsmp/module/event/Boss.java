@@ -28,6 +28,12 @@ final class Boss extends GameEvent {
     }
 
     @Override
+    String problem() {
+        return Bukkit.getWorld(plugin.cfg("locations").getString("boss.world", "")) == null
+                ? "the spawn point is not set: stand there and run /csm boss set" : null;
+    }
+
+    @Override
     boolean begin() {
         var c = plugin.cfg("locations");
         World world = Bukkit.getWorld(c.getString("boss.world", ""));

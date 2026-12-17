@@ -80,6 +80,9 @@ public final class Database {
             "community_contrib (span VARCHAR(8) NOT NULL, stamp VARCHAR(12) NOT NULL, id VARCHAR(32) NOT NULL, uuid VARCHAR(36) NOT NULL, name VARCHAR(16) NOT NULL, amount BIGINT NOT NULL, "
                 + "eligible INT NOT NULL, claimed INT NOT NULL, money DOUBLE NOT NULL, commands VARCHAR(500) NOT NULL, PRIMARY KEY (span, stamp, id, uuid))",
             "tournament_log (at BIGINT NOT NULL, title VARCHAR(40) NOT NULL, champion VARCHAR(16) NOT NULL, runner_up VARCHAR(16) NOT NULL, players INT NOT NULL, pool DOUBLE NOT NULL)",
+            "team_bank (team VARCHAR(16) PRIMARY KEY, balance DOUBLE NOT NULL)",
+            "team_bank_perm (team VARCHAR(16) NOT NULL, uuid VARCHAR(36) NOT NULL, PRIMARY KEY (team, uuid))",
+            "team_bank_log (id " + id + ", team VARCHAR(16) NOT NULL, at BIGINT NOT NULL, uuid VARCHAR(36) NOT NULL, name VARCHAR(16) NOT NULL, kind VARCHAR(10) NOT NULL, amount DOUBLE NOT NULL, balance DOUBLE NOT NULL)",
             "ip_log (uuid VARCHAR(36) NOT NULL, hash VARCHAR(32) NOT NULL, name VARCHAR(16) NOT NULL, last_seen BIGINT NOT NULL, PRIMARY KEY (uuid, hash))",
             "appeals (id " + id + ", uuid VARCHAR(36) NOT NULL, name VARCHAR(16) NOT NULL, at BIGINT NOT NULL, text VARCHAR(300) NOT NULL, "
                 + "status VARCHAR(10) NOT NULL DEFAULT 'open', handler VARCHAR(16) NOT NULL DEFAULT '', outcome VARCHAR(200) NOT NULL DEFAULT '', notified INT NOT NULL DEFAULT 1)",
@@ -100,7 +103,7 @@ public final class Database {
             try (Statement s = c.createStatement()) { s.execute("ALTER TABLE reports ADD COLUMN " + column); logStep(c, "reports." + column.split(" ")[0]); }
             catch (SQLException exists) { plugin.debug("Column: " + exists.getMessage()); }
         }
-        for (String index : new String[]{"tx_log_player ON tx_log (uuid, at)", "tx_log_at ON tx_log (at)", "mod_notes_player ON mod_notes (uuid, at)", "ip_log_hash ON ip_log (hash)", "contracts_hunter ON contracts (hunter)", "community_contrib_uuid ON community_contrib (uuid, claimed)", "appeals_player ON appeals (uuid, status)", "online_log_at ON online_log (at)", "raid_log_actor ON raid_log (actor, at)", "raid_log_owner ON raid_log (owner, at)",
+        for (String index : new String[]{"tx_log_player ON tx_log (uuid, at)", "tx_log_at ON tx_log (at)", "mod_notes_player ON mod_notes (uuid, at)", "ip_log_hash ON ip_log (hash)", "team_bank_log_team ON team_bank_log (team, at)", "team_bank_perm_uuid ON team_bank_perm (uuid)", "contracts_hunter ON contracts (hunter)", "community_contrib_uuid ON community_contrib (uuid, claimed)", "appeals_player ON appeals (uuid, status)", "online_log_at ON online_log (at)", "raid_log_actor ON raid_log (actor, at)", "raid_log_owner ON raid_log (owner, at)",
                 "punishments_player ON punishments (uuid, type, active)", "deaths_player ON deaths (uuid, at)", "raid_log_pos ON raid_log (world, x, z)", "raid_log_at ON raid_log (at)"}) {
             try (Statement s = c.createStatement()) { s.execute("CREATE INDEX " + index); }
             catch (SQLException exists) { plugin.debug("Index: " + exists.getMessage()); }

@@ -5,6 +5,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import xyz.nexoria.cheatsmp.CheatSMPPlugin;
+import xyz.nexoria.cheatsmp.command.CommandNames;
 import xyz.nexoria.cheatsmp.data.Database;
 import xyz.nexoria.cheatsmp.util.Bracket;
 import xyz.nexoria.cheatsmp.util.Text;
@@ -96,7 +97,7 @@ public final class Tournaments {
         }
         long minutes = Math.max(1, (start - System.currentTimeMillis() + 30_000) / 60_000);
         Bukkit.broadcast(Text.msg(plugin, "tournament-open", "title", title(), "minutes", minutes, "fee", fee(), "prize", firstPrize())
-                .clickEvent(ClickEvent.runCommand("/tournament join")));
+                .clickEvent(ClickEvent.runCommand("/" + CommandNames.resolve("tournament join"))));
         return true;
     }
 

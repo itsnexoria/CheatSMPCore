@@ -37,6 +37,31 @@ public final class CommandNames {
         return names;
     }
 
+    /** The name players type by default: a "c" in front, so nothing here ever takes a name from another plugin. */
+    public static String label(String name) {
+        return name.startsWith("c") ? name : "c" + name;
+    }
+
+    /** What aliases.yml listed before the c-labels existed; kept lists of exactly that are treated as empty. */
+    private static List<String> legacy(String name) {
+        return switch (name) {
+            case "leaderboard" -> List.of("leaderboard", "lb");
+            case "coinflip" -> List.of("coinflip", "cf");
+            case "top" -> List.of("top", "csmtop");
+            default -> List.of(name);
+        };
+    }
+
+    /**
+     * Makes a command written in a config ("/menu", "shop") work whatever the labels are: our own commands
+     * become plugin:command, anything else is left alone. The result has no leading slash.
+     */
+    public static String resolve(String command) {
+        String text = command.startsWith("/") ? command.substring(1) : command;
+        String first = text.split(" ", 2)[0].toLowerCase(Locale.ROOT);
+        return all().contains(first) ? "cheatsmpcore:" + text : text;
+    }
+
     private static final Set<String> VANILLA = Set.of("minecraft", "bukkit", "spigot", "paper");
 
     private static boolean ours(CheatSMPPlugin plugin, Command c) {
@@ -79,8 +104,11 @@ public final class CommandNames {
             String module = module(name);
             if (command == null || (module != null && !plugin.enabled(module))) continue;
             known.put(prefix + name, command);
-            List<String> labels = new ArrayList<>(plugin.cfg("aliases").contains(name) ? plugin.cfg("aliases").getStringList(name) : List.of(name));
-            if (!plugin.cfg("aliases").contains(name)) labels.addAll(command.getAliases());
+            // every command answers to its c-label; aliases.yml adds more names (the old shipped defaults mean "none")
+            List<String> labels = new ArrayList<>();
+            labels.add(label(name));
+            List<String> extra = plugin.cfg("aliases").getStringList(name);
+            if (!extra.equals(legacy(name))) labels.addAll(extra);
             // csm always stays, or nothing could be turned back on
             if (name.equals("csm") && !labels.contains(name) && !labels.contains("!" + name)) labels.add("!" + name);
             for (String raw : labels) {

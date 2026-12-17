@@ -112,7 +112,7 @@ public final class FunModule implements Listener {
     }
 
     public void effect(Player p, String effect) {
-        if (!EFFECTS.contains(effect)) { Text.send(plugin, p, "usage", "text", "/killeffect " + String.join("|", EFFECTS)); return; }
+        if (!EFFECTS.contains(effect)) { Text.send(plugin, p, "usage", "text", "/ckilleffect " + String.join("|", EFFECTS)); return; }
         p.getPersistentDataContainer().set(key("effect"), PersistentDataType.STRING, effect);
         Text.send(plugin, p, "done");
     }

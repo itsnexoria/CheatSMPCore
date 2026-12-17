@@ -26,9 +26,28 @@ final class Airdrop extends GameEvent {
         super(plugin, "airdrop", "airdrops");
     }
 
+    /** The configured world, or the first overworld if that name does not exist on this server. */
+    private World world() {
+        String name = config().getString("world", "world");
+        World world = Bukkit.getWorld(name);
+        if (world != null) return world;
+        for (World candidate : Bukkit.getWorlds()) {
+            if (candidate.getEnvironment() == World.Environment.NORMAL) {
+                plugin.getLogger().warning("airdrops.world '" + name + "' does not exist, using '" + candidate.getName() + "'. Set it in events.yml.");
+                return candidate;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    String problem() {
+        return world() == null ? "no overworld was found; set airdrops.world in events.yml" : null;
+    }
+
     @Override
     boolean begin() {
-        World world = Bukkit.getWorld(config().getString("world", "world"));
+        World world = world();
         if (world == null) return false;
         looted = false;
         locate(world, ++generation, 10);
@@ -47,7 +66,11 @@ final class Airdrop extends GameEvent {
             Block ground = world.getHighestBlockAt(x, z, HeightMap.MOTION_BLOCKING_NO_LEAVES);
             if (!ground.getType().isSolid() || ground.getY() >= world.getMaxHeight() - 1 || !world.getWorldBorder().isInside(ground.getLocation())
                     || !ground.getRelative(0, 1, 0).isEmpty()) {
-                if (attempts > 1) locate(world, run, attempts - 1); else stop();
+                if (attempts > 1) locate(world, run, attempts - 1);
+                else {
+                    plugin.getLogger().warning("Airdrop: no safe spot found after 10 tries (is the area around center-x/center-z mostly ocean?)");
+                    stop();
+                }
                 return;
             }
             place(ground.getRelative(0, 1, 0));

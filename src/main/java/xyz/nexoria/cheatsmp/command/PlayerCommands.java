@@ -48,7 +48,7 @@ public final class PlayerCommands implements TabExecutor {
                     Player other = target(p, a[0]);
                     double wager = a.length > 1 ? number(a[1]) : 0;
                     if (other != null) plugin.duels.challenge(p, other, wager, a.length > 2 ? a[2].toLowerCase(Locale.ROOT) : "");
-                } else usage(p, "/duel <player> [wager] [" + String.join("|", plugin.duelExtras.kits()) + "] | accept | watch <player> | leave | rematch | editkit <kit>");
+                } else usage(p, "/cduel <player> [wager] [" + String.join("|", plugin.duelExtras.kits()) + "] | accept | watch <player> | leave | rematch | editkit <kit>");
             }
             case "coinflip" -> {
                 if (a.length == 2 && first.equals("accept")) plugin.gamble.accept(p, a[1]);
@@ -69,7 +69,7 @@ public final class PlayerCommands implements TabExecutor {
                 else if (a.length == 1) {
                     Player other = target(p, a[0]);
                     if (other != null) plugin.allies.request(p, other);
-                } else usage(p, "/ally <player> | accept <player> | remove <player> | list");
+                } else usage(p, "/cally <player> | accept <player> | remove <player> | list");
             }
             case "quests" -> plugin.quests.show(p);
             case "title" -> plugin.achievements.select(p, first);

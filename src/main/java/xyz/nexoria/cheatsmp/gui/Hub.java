@@ -388,8 +388,9 @@ public final class Hub {
             page.button(11, Gui.icon(Material.EXPERIENCE_BOTTLE, "<green>Level and XP"), c -> run(p, "team level"));
             page.button(12, Gui.icon(Material.RED_BED, "<red>Team home", owner ? "<yellow>Left: go  <red>Right: set here" : "<yellow>▸ Teleport"),
                     c -> run(p, owner && c.isRightClick() ? "team sethome" : "team home"));
-            page.button(13, Gui.icon(Material.WRITABLE_BOOK, "<yellow>Team chat", "Or use /tc"), c -> type(p, "tc ", "send a team message"));
+            page.button(13, Gui.icon(Material.WRITABLE_BOOK, "<yellow>Team chat", "Or use /ctc"), c -> type(p, "tc ", "send a team message"));
             page.button(14, Gui.icon(Material.BEACON, "<gold>Top teams"), c -> run(p, "team top"));
+            if (on("teambank")) page.button(15, Gui.icon(Material.GOLD_INGOT, "<gold>Team bank", "Shared money for the team"), c -> plugin.teamBankMenu.open(p));
             if (owner) {
                 page.button(19, Gui.icon(Material.PLAYER_HEAD, "<green>Invite"),
                         c -> players(p, "Invite", "<yellow>▸ Invite", o -> plugin.teams.of(o.getUniqueId()) == null, n -> run(p, "team invite " + n), () -> team(p)));

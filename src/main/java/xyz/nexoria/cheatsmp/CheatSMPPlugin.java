@@ -19,6 +19,7 @@ import xyz.nexoria.cheatsmp.gui.KitEditor;
 import xyz.nexoria.cheatsmp.gui.OrderMenu;
 import xyz.nexoria.cheatsmp.gui.StaffMenu;
 import xyz.nexoria.cheatsmp.gui.StaffTools;
+import xyz.nexoria.cheatsmp.gui.TeamBankMenu;
 import xyz.nexoria.cheatsmp.gui.TournamentMenu;
 import xyz.nexoria.cheatsmp.command.ModCommands;
 import xyz.nexoria.cheatsmp.gui.Menus;
@@ -94,6 +95,8 @@ public final class CheatSMPPlugin extends JavaPlugin {
     public ContractMenu contractMenu;
     public Challenges challenges;
     public Tournaments tournaments;
+    public TeamBank teamBank;
+    public TeamBankMenu teamBankMenu;
     public TournamentMenu tournamentMenu;
     public IpLog ipLog;
     public Recap recap;
@@ -156,6 +159,8 @@ public final class CheatSMPPlugin extends JavaPlugin {
             contractMenu = new ContractMenu(this);
             challenges = new Challenges(this);
             tournaments = new Tournaments(this);
+            teamBank = new TeamBank(this);
+            teamBankMenu = new TeamBankMenu(this);
             tournamentMenu = new TournamentMenu(this);
             ipLog = new IpLog(this);
             recap = new Recap(this);
@@ -183,7 +188,14 @@ public final class CheatSMPPlugin extends JavaPlugin {
             command.setTabCompleter(commands);
         }
         Bukkit.getScheduler().runTaskTimer(this, combat::tick, 10L, 10L);
-        Bukkit.getScheduler().runTaskTimer(this, () -> { zones.tick(); events.tick(); }, 20L, 20L);
+        Bukkit.getScheduler().runTaskTimer(this, () -> {
+            try {
+                zones.tick();
+            } catch (RuntimeException e) {
+                getLogger().log(java.util.logging.Level.SEVERE, "Zone tick failed", e);
+            }
+            events.tick();
+        }, 20L, 20L);
         PlayerCommands playerCommands = new PlayerCommands(this);
         for (String name : PlayerCommands.NAMES) {
             getCommand(name).setExecutor(playerCommands);
@@ -204,7 +216,7 @@ public final class CheatSMPPlugin extends JavaPlugin {
         Bukkit.getScheduler().runTaskTimer(this, travel::tick, 10L, 10L);
         Bukkit.getScheduler().runTaskTimer(this, fun::tick, 20L, 20L);
         Bukkit.getScheduler().runTaskTimer(this, () -> { duelExtras.tick(); indicators.tick(); }, 20L, 20L);
-        Bukkit.getScheduler().runTaskTimer(this, () -> { shop.recover(); shop.save(); recruits.tick(); engagement.tickMinute(); metrics.tickMinute(); contracts.tickMinute(); challenges.tickMinute(); tournaments.tickMinute(); teamPerks.flush(); rankings.snapshotAll(); }, 1200L, 1200L);
+        Bukkit.getScheduler().runTaskTimer(this, () -> { shop.recover(); shop.save(); recruits.tick(); engagement.tickMinute(); metrics.tickMinute(); contracts.tickMinute(); challenges.tickMinute(); tournaments.tickMinute(); events.save(); teamPerks.flush(); rankings.snapshotAll(); }, 1200L, 1200L);
         ModCommands modCommands = new ModCommands(this);
         for (String name : ModCommands.NAMES) {
             getCommand(name).setExecutor(modCommands);

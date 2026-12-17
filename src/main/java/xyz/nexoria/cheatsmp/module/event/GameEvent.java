@@ -32,6 +32,11 @@ public abstract class GameEvent implements Listener {
         return active;
     }
 
+    /** Why this event cannot start right now (for example a location that was never set), or null if it can. */
+    String problem() {
+        return null;
+    }
+
     /** Returns false if it cannot start (not configured, bad world, ...). */
     abstract boolean begin();
 

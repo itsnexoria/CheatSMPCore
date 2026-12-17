@@ -16,6 +16,7 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
 import xyz.nexoria.cheatsmp.CheatSMPPlugin;
+import xyz.nexoria.cheatsmp.command.CommandNames;
 import xyz.nexoria.cheatsmp.gui.Gui;
 import xyz.nexoria.cheatsmp.util.Text;
 
@@ -74,7 +75,7 @@ public final class Recap implements Listener {
         List<Hit> list = recent.stream().filter(h -> now - h.at() <= window()).toList();
         String message = e.deathMessage() == null ? "" : PlainTextComponentSerializer.plainText().serialize(e.deathMessage());
         deaths.put(p.getUniqueId(), new Death(now, message, list));
-        p.sendMessage(Text.mini("<gray>You died. <yellow>▸ Click for your death recap").clickEvent(ClickEvent.runCommand("/recap")));
+        p.sendMessage(Text.mini("<gray>You died. <yellow>▸ Click for your death recap").clickEvent(ClickEvent.runCommand("/" + CommandNames.resolve("recap"))));
     }
 
     @EventHandler

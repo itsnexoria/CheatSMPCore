@@ -46,7 +46,7 @@ public final class Commands implements TabExecutor {
         switch (name) {
             case "pvp" -> {
                 if (s instanceof Player p && a.length == 1 && a[0].equalsIgnoreCase("on")) plugin.protection.end(p);
-                else s.sendMessage(Component.text("/pvp on"));
+                else s.sendMessage(Component.text("/cpvp on"));
             }
             case "events" -> {
                 if (s instanceof Player p && plugin.enabled("gui")) plugin.hub.events(p); else plugin.events.status(s);

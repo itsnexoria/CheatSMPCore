@@ -20,7 +20,7 @@ public final class Appeals {
 
     /** /appeal <message...> */
     public void submit(Player p, String[] a) {
-        if (a.length == 0) { Text.send(plugin, p, "usage", "text", "/appeal <why the punishment should be lifted>"); return; }
+        if (a.length == 0) { Text.send(plugin, p, "usage", "text", "/cappeal <why the punishment should be lifted>"); return; }
         String text = String.join(" ", Arrays.copyOf(a, a.length));
         if (text.length() > 300) text = text.substring(0, 300);
         String body = text;
