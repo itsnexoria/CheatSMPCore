@@ -53,7 +53,7 @@ farm-alert: "<red>[alert] <gray>Repeat/same-IP kill: <killer> -> <victim>"
 title-streak: "<red><bold><streak> KILLSTREAK"
 title-bounty: "<gold><bold>BOUNTY CLAIMED"
 done: "<green>Done."
-admin-usage: "<gray>/csm zone set <name> <safe|pvp> <radius> | zone remove <name> | zone list | koth set <radius> | boss set | event <start|stop> <koth|airdrop|boss> | untag <player> | alts <player> | backup"
+admin-usage: "<gray>/csm reload|info|debug|resetstats <p>|bounty remove <p>|lookup <p>|raids <p|here> | zone set <n> <safe|pvp> <radius>|remove <n>|list | koth set <radius>|end | boss set | duel a|b | event <start|stop> <koth|airdrop|boss|bloodmoon|contest> | kit save|delete <n> | holo create|remove <board> | season end confirm | reports | rollback <p> | untag <p> | alts <p> | audit [text] | tx <p> | econreport [hours] | metrics | config | backup"
 sounds:
   event: minecraft:ui.toast.challenge_complete
   streak: minecraft:entity.ender_dragon.growl
@@ -208,3 +208,8 @@ bank-too-big: "<red>The bank cannot hold that much."
 bank-cooldown: "<red>Wait <seconds>s before withdrawing again."
 bank-allowed: "<green><player> can now withdraw from the team bank."
 bank-revoked: "<yellow><player> can no longer withdraw from the team bank."
+rewards-claimed: "<green>Claimed <white><name><green>: <white><reward>"
+rewards-wait: "<red><name> is ready in <white><time><red>."
+rewards-none: "<red>That reward does not exist."
+rewards-ready: "<gold>You have <white><count> <gold>reward(s) to claim. <yellow>▸ Click to open"
+

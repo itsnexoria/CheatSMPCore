@@ -1,0 +1,106 @@
+info:
+  namespace: cheatsmp_guis
+
+font_images:
+  main_menu: {show_in_gui: true, path: gui/main_menu, symbol: "\uE127", scale_ratio: 192, y_position: 47}
+  rtp: {show_in_gui: true, path: gui/rtp, symbol: "\uE128", scale_ratio: 192, y_position: 47}
+  rewards: {show_in_gui: true, path: gui/rewards, symbol: "\uE129", scale_ratio: 192, y_position: 47}
+  auction: {show_in_gui: true, path: gui/auction, symbol: "\uE12A", scale_ratio: 192, y_position: 47}
+
+items:
+  menu_duels:
+    display_name: "Duels menu icon"
+    resource:
+      material: PAPER
+      generate: true
+      textures: [item/menu_duels]
+  menu_bounties:
+    display_name: "Bounties menu icon"
+    resource:
+      material: PAPER
+      generate: true
+      textures: [item/menu_bounties]
+  menu_events:
+    display_name: "Events menu icon"
+    resource:
+      material: PAPER
+      generate: true
+      textures: [item/menu_events]
+  menu_tournaments:
+    display_name: "Tournaments menu icon"
+    resource:
+      material: PAPER
+      generate: true
+      textures: [item/menu_tournaments]
+  menu_shop:
+    display_name: "Shop menu icon"
+    resource:
+      material: PAPER
+      generate: true
+      textures: [item/menu_shop]
+  menu_orders:
+    display_name: "Orders menu icon"
+    resource:
+      material: PAPER
+      generate: true
+      textures: [item/menu_orders]
+  menu_contracts:
+    display_name: "Contracts menu icon"
+    resource:
+      material: PAPER
+      generate: true
+      textures: [item/menu_contracts]
+  menu_coinflip:
+    display_name: "Coinflip menu icon"
+    resource:
+      material: PAPER
+      generate: true
+      textures: [item/menu_coinflip]
+  menu_quests:
+    display_name: "Quests menu icon"
+    resource:
+      material: PAPER
+      generate: true
+      textures: [item/menu_quests]
+  menu_battlepass:
+    display_name: "Battlepass menu icon"
+    resource:
+      material: PAPER
+      generate: true
+      textures: [item/menu_battlepass]
+  menu_titles:
+    display_name: "Titles menu icon"
+    resource:
+      material: PAPER
+      generate: true
+      textures: [item/menu_titles]
+  menu_leaderboards:
+    display_name: "Leaderboards menu icon"
+    resource:
+      material: PAPER
+      generate: true
+      textures: [item/menu_leaderboards]
+  menu_teams:
+    display_name: "Teams menu icon"
+    resource:
+      material: PAPER
+      generate: true
+      textures: [item/menu_teams]
+  menu_allies:
+    display_name: "Allies menu icon"
+    resource:
+      material: PAPER
+      generate: true
+      textures: [item/menu_allies]
+  menu_homes:
+    display_name: "Homes menu icon"
+    resource:
+      material: PAPER
+      generate: true
+      textures: [item/menu_homes]
+  menu_rtp:
+    display_name: "Rtp menu icon"
+    resource:
+      material: PAPER
+      generate: true
+      textures: [item/menu_rtp]

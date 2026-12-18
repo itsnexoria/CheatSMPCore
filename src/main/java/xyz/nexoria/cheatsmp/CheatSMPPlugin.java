@@ -95,6 +95,7 @@ public final class CheatSMPPlugin extends JavaPlugin {
     public ContractMenu contractMenu;
     public Challenges challenges;
     public Tournaments tournaments;
+    public TimedRewards timedRewards;
     public TeamBank teamBank;
     public TeamBankMenu teamBankMenu;
     public TournamentMenu tournamentMenu;
@@ -159,6 +160,7 @@ public final class CheatSMPPlugin extends JavaPlugin {
             contractMenu = new ContractMenu(this);
             challenges = new Challenges(this);
             tournaments = new Tournaments(this);
+            timedRewards = new TimedRewards(this);
             teamBank = new TeamBank(this);
             teamBankMenu = new TeamBankMenu(this);
             tournamentMenu = new TournamentMenu(this);
@@ -176,7 +178,7 @@ public final class CheatSMPPlugin extends JavaPlugin {
         }
         for (Listener l : new Listener[]{data, combat, stats, raids, menus, protection, zones,
                 configMenu, duels, combatLog, extras, limits,
-                staff, teams, travel, shop, fun, ledger, engagement, ipLog, recap, metrics, challenges,
+                staff, teams, travel, shop, fun, ledger, engagement, ipLog, recap, metrics, challenges, timedRewards,
                 duelExtras, indicators, teamPerks,
                 pass, moderation, staffMenu, kitEditor, orderMenu, gui}) {
             Bukkit.getPluginManager().registerEvents(l, this);
@@ -216,7 +218,7 @@ public final class CheatSMPPlugin extends JavaPlugin {
         Bukkit.getScheduler().runTaskTimer(this, travel::tick, 10L, 10L);
         Bukkit.getScheduler().runTaskTimer(this, fun::tick, 20L, 20L);
         Bukkit.getScheduler().runTaskTimer(this, () -> { duelExtras.tick(); indicators.tick(); }, 20L, 20L);
-        Bukkit.getScheduler().runTaskTimer(this, () -> { shop.recover(); shop.save(); recruits.tick(); engagement.tickMinute(); metrics.tickMinute(); contracts.tickMinute(); challenges.tickMinute(); tournaments.tickMinute(); events.save(); teamPerks.flush(); rankings.snapshotAll(); }, 1200L, 1200L);
+        Bukkit.getScheduler().runTaskTimer(this, () -> { shop.recover(); shop.save(); recruits.tick(); engagement.tickMinute(); metrics.tickMinute(); contracts.tickMinute(); challenges.tickMinute(); tournaments.tickMinute(); timedRewards.tickMinute(); events.save(); teamPerks.flush(); rankings.snapshotAll(); }, 1200L, 1200L);
         ModCommands modCommands = new ModCommands(this);
         for (String name : ModCommands.NAMES) {
             getCommand(name).setExecutor(modCommands);

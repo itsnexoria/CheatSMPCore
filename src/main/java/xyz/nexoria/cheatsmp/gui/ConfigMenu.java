@@ -22,7 +22,7 @@ public final class ConfigMenu implements Listener {
             "seasons", "limits", "holograms", "assists",
             "shop", "teams", "homes", "tpa", "rtp", "staff", "reports", "scoreboard", "killeffects", "loginstreak", "bloodmoon", "contest",
             "duelkits", "spectate", "indicators", "healthnames", "orders", "dynamicprices", "teamvault", "recruit", "battlepass", "moderation",
-            "ledger", "playtimerewards", "guide", "announcements", "objectives", "contracts", "challenges", "tournaments", "recap", "appeals", "alts");
+            "ledger", "playtimerewards", "guide", "announcements", "objectives", "contracts", "challenges", "tournaments", "recap", "appeals", "alts", "teambank", "placeholders", "rewards");
     private static final List<Setting> SETTINGS = List.of(
             new Setting("combat", "duration-seconds", 5), new Setting("extras", "combat-log-npc-seconds", 5),
             new Setting("extras", "sinks.bounty-tax-percent", 1), new Setting("extras", "sinks.teleport-fee", 25),

@@ -108,3 +108,14 @@ team-bank:
   withdraw-cooldown-seconds: 60   # not applied to the owner
   presets: [1000, 5000, 25000, 100000, 500000]
 
+# rewards players can claim again after a wait (/crewards)
+# cooldown: how long until the next claim (30m, 1h, 24h, 7d). money and commands work as in events.yml;
+# {player} is replaced. "description" lines are only shown in the menu. Add or remove tiers freely
+# (the menu shows the first three).
+rewards:
+  notify: true            # tell players when something is ready
+  tiers:
+    hourly: { name: "Hourly reward", icon: CLOCK,        cooldown: 1h,  money: 250,   description: ["A little something for staying around"], commands: [] }
+    daily:  { name: "Daily reward",  icon: GOLDEN_APPLE, cooldown: 24h, money: 2000,  description: ["16 bread"],                              commands: ["give {player} bread 16"] }
+    weekly: { name: "Weekly reward", icon: ENDER_CHEST,  cooldown: 7d,  money: 15000, description: ["8 diamonds"],                             commands: ["give {player} diamond 8"] }
+

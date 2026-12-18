@@ -29,6 +29,7 @@ public final class Gui implements Listener {
     public static final class Page implements InventoryHolder {
         private final Map<Integer, Consumer<ClickType>> actions = new HashMap<>();
         private Inventory inventory;
+        private boolean framed = true;
         @Override public @NotNull Inventory getInventory() { return inventory; }
 
         public void set(int slot, ItemStack stack) {
@@ -67,7 +68,57 @@ public final class Gui implements Listener {
     }
 
     public static Component title(CheatSMPPlugin plugin, String name) {
+        String image = titleImage(name);
+        if (image != null) return Component.text(image);
         return MiniMessage.miniMessage().deserialize(plugin.cfg("menus").getString("title-prefix", "") + "<dark_gray>" + name);
+    }
+
+    private static String titleImage(String name) {
+        return switch (name.toLowerCase(Locale.ROOT)) {
+            case "main menu" -> "\uE127";
+            case "random teleport" -> "\uE128";
+            case "rewards" -> "\uE129";
+            default -> null;
+        };
+    }
+
+    /** Uses an ItemsAdder item for artwork when the server has loaded the matching pack content. */
+    public static ItemStack customIcon(String id, Material fallback, String name, String... lore) {
+        ItemStack base = null;
+        try {
+            Class<?> customStack = Class.forName("dev.lone.itemsadder.api.CustomStack");
+            Object custom = customStack.getMethod("getInstance", String.class).invoke(null, "cheatsmp_guis:" + id);
+            if (custom != null) base = (ItemStack) customStack.getMethod("getItemStack").invoke(custom);
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            // Keep menus usable when ItemsAdder is unavailable or the content has not loaded yet.
+        }
+        if (base != null) {
+            int model = switch (id) {
+                case "menu_duels" -> 11000;
+                case "menu_bounties" -> 11001;
+                case "menu_events" -> 11002;
+                case "menu_tournaments" -> 11003;
+                case "menu_shop" -> 11004;
+                case "menu_orders" -> 11005;
+                case "menu_contracts" -> 11006;
+                case "menu_coinflip" -> 11007;
+                case "menu_quests" -> 11008;
+                case "menu_battlepass" -> 11009;
+                case "menu_titles" -> 11010;
+                case "menu_leaderboards" -> 11011;
+                case "menu_teams" -> 11012;
+                case "menu_allies" -> 11013;
+                case "menu_homes" -> 11014;
+                case "menu_rtp" -> 11015;
+                default -> -1;
+            };
+            if (model >= 0) {
+                var meta = base.getItemMeta();
+                meta.setCustomModelData(model);
+                base.setItemMeta(meta);
+            }
+        }
+        return style(base == null ? new ItemStack(fallback) : base.clone(), name, Arrays.asList(lore));
     }
 
     /** Adds the click line to a button's tooltip, unless it already has one. */
@@ -133,12 +184,13 @@ public final class Gui implements Listener {
 
     public Page page(String title, int rows) {
         Page page = new Page();
+        page.framed = titleImage(title) == null;
         page.inventory = Bukkit.createInventory(page, rows * 9, title(plugin, title));
         return page;
     }
 
     public void show(Player p, Page page) {
-        frame(plugin, page.inventory, 0, page.inventory.getSize());
+        if (page.framed) frame(plugin, page.inventory, 0, page.inventory.getSize());
         p.openInventory(page.inventory);
     }
 

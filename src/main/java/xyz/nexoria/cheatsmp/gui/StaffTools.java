@@ -258,8 +258,8 @@ public final class StaffTools {
             String command = section.getString(id + ".command", "").replace("{player}", name);
             if (command.isEmpty()) continue;
             Material icon = Material.matchMaterial(section.getString(id + ".icon", "PAPER"));
-            menu.button(slot(index++), Gui.icon(icon == null ? Material.PAPER : icon, "<red>" + section.getString(id + ".name", id), "Runs <white>/" + safe(command), "<yellow>▸ Click, then confirm"),
-                    c -> plugin.hub.confirm(staff, "/" + command, () -> {
+            menu.button(slot(index++), Gui.icon(icon == null ? Material.PAPER : icon, "<red>" + section.getString(id + ".name", id), "Runs <white>" + safe(CommandNames.display(command)), "<yellow>▸ Click, then confirm"),
+                    c -> plugin.hub.confirm(staff, CommandNames.display(command), () -> {
                         staff.closeInventory();
                         staff.performCommand("cheatsmpcore:" + command);
                     }, () -> templates(staff, name)));

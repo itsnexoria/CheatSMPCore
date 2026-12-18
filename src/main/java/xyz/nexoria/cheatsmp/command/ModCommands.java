@@ -49,11 +49,11 @@ public final class ModCommands implements TabExecutor {
             }
             case "mute", "ban" -> {
                 long duration = a.length < 3 ? -1 : Durations.parse(a[1]);
-                if (duration < 0) usage(s, "/" + name + " <player> <30m|2h|7d|perm> <reason>");
+                if (duration < 0) usage(s, "/" + CommandNames.label(name) + " <player> <30m|2h|7d|perm> <reason>");
                 else plugin.moderation.punish(s, name, a[0], duration, join(a, 2));
             }
             case "unmute", "unban" -> {
-                if (a.length == 1) plugin.moderation.lift(s, name.substring(2), a[0]); else usage(s, "/" + name + " <player>");
+                if (a.length == 1) plugin.moderation.lift(s, name.substring(2), a[0]); else usage(s, "/" + CommandNames.label(name) + " <player>");
             }
             case "note" -> plugin.notes.command(s, a);
             case "history" -> {

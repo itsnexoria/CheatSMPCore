@@ -19,7 +19,7 @@ public final class TeamBank {
     public record Entry(long at, String name, String kind, double amount, double balance) {}
 
     private final CheatSMPPlugin plugin;
-    private final Map<String, Double> balances = new HashMap<>();
+    private final Map<String, Double> balances = new java.util.concurrent.ConcurrentHashMap<>();
     private final Map<String, Set<UUID>> allowed = new HashMap<>();
     private final Set<String> busy = new HashSet<>();
     private final Map<UUID, Long> lastWithdraw = new HashMap<>();

@@ -57,6 +57,7 @@ commands:
   playtime: { description: Playtime reward track }
   recap: { description: What happened in your last fight }
   challenges: { description: Community challenges }
+  rewards: { description: Hourly, daily and weekly rewards }
   tournament: { description: Duel tournaments }
   contract: { description: Kill contracts }
   appeal: { description: Ask staff to review a punishment, usage: "/appeal <message>" }

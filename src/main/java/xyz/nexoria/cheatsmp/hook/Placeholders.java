@@ -24,6 +24,25 @@ final class Placeholders extends PlaceholderExpansion {
     public String onRequest(OfflinePlayer player, @NotNull String params) {
         if (player == null) return "";
         if (params.equals("bounty")) return Board.MONEY.format(plugin.bounties.total(player.getUniqueId()));
+        java.util.UUID id = player.getUniqueId();
+        switch (params) {
+            case "team" -> {
+                String team = plugin.teams.of(id);
+                return team == null ? "" : team;
+            }
+            case "team_bank" -> {
+                String team = plugin.teams.of(id);
+                return team == null ? "0" : Board.MONEY.format(plugin.teamBank.balance(team));
+            }
+            case "season" -> {
+                return String.valueOf(plugin.seasons.current());
+            }
+            case "combat_tag", "in_combat" -> {
+                long left = player.getPlayer() == null ? 0 : plugin.combat.remaining(player.getPlayer());
+                return params.equals("in_combat") ? String.valueOf(left > 0) : String.valueOf(left);
+            }
+            default -> { }
+        }
         PlayerData d = plugin.data.get(player.getUniqueId());
         if (d == null) return "";
         return switch (params) {
@@ -38,6 +57,13 @@ final class Placeholders extends PlaceholderExpansion {
                     : net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().serialize(
                             xyz.nexoria.cheatsmp.util.Text.mini(plugin.achievements.title(player.getPlayer()))));
             case "reputation" -> Board.title(plugin, d);
+            case "elo" -> String.valueOf(d.elo);
+            case "assists" -> String.valueOf(d.assists);
+            case "best_streak" -> String.valueOf(d.bestStreak);
+            case "raids" -> String.valueOf(d.raids);
+            case "bounties_claimed" -> String.valueOf(d.bountiesClaimed);
+            case "blocks_mined" -> String.valueOf(d.blocksMined);
+            case "playtime_hours" -> String.valueOf(d.playtime / 3600);
             default -> null;
         };
     }

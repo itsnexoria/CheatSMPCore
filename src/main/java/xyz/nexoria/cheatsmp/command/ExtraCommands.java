@@ -17,7 +17,7 @@ public final class ExtraCommands implements TabExecutor {
     static final Map<String, String> MODULES = new LinkedHashMap<>();
     static {
         for (String pair : ("shop=shop sell=shop team=teams tc=teams home=homes sethome=homes delhome=homes tpa=tpa tpaccept=tpa tpadeny=tpa "
-                + "rtp=rtp vanish=staff freeze=staff report=reports sb=scoreboard killeffect=killeffects track=bounties order=orders recruit=recruit transactions=ledger guide=guide playtime=playtimerewards recap=recap appeal=moderation challenges=challenges contract=contracts tournament=tournaments").split(" ")) {
+                + "rtp=rtp vanish=staff freeze=staff report=reports sb=scoreboard killeffect=killeffects track=bounties order=orders recruit=recruit transactions=ledger guide=guide playtime=playtimerewards recap=recap appeal=appeals challenges=challenges contract=contracts tournament=tournaments rewards=rewards").split(" ")) {
             String[] p = pair.split("=");
             MODULES.put(p[0], p[1]);
         }
@@ -64,6 +64,7 @@ public final class ExtraCommands implements TabExecutor {
             case "recap" -> plugin.recap.open(p);
             case "challenges" -> plugin.challenges.open(p);
             case "tournament" -> plugin.tournaments.command(p, a);
+            case "rewards" -> plugin.timedRewards.command(p, a);
             case "contract" -> plugin.contracts.command(p, a);
             case "appeal" -> plugin.appeals.submit(p, a);
             case "guide" -> { if (plugin.enabled("gui")) plugin.engagement.guideMenu(p); else plugin.engagement.guide(p); }
@@ -121,10 +122,29 @@ public final class ExtraCommands implements TabExecutor {
         return null;
     }
 
+    private List<String> contractOptions(CommandSender s, String[] a) {
+        if (a.length == 1) return List.of("post", "accept", "cancel", "abandon");
+        String sub = a[0].toLowerCase(Locale.ROOT);
+        if (sub.equals("post") && a.length == 2) return List.of("player", "mob");
+        if (sub.equals("post") && a.length == 3) {
+            return a[1].equalsIgnoreCase("player") ? null : java.util.Arrays.stream(org.bukkit.entity.EntityType.values())
+                    .filter(t -> t != org.bukkit.entity.EntityType.PLAYER && t.isAlive()).map(t -> t.name().toLowerCase(Locale.ROOT)).toList();
+        }
+        if (a.length == 2 && s instanceof Player p) {
+            if (sub.equals("accept")) return plugin.contracts.board().stream().map(k -> k.id).toList();
+            if (sub.equals("cancel")) return plugin.contracts.mine(p.getUniqueId()).stream().filter(k -> k.poster.equals(p.getUniqueId())).map(k -> k.id).toList();
+        }
+        return List.of();
+    }
+
     @Override
     public List<String> onTabComplete(@NotNull CommandSender s, @NotNull Command command, @NotNull String label, String[] a) {
         List<String> options = switch (command.getName()) {
-            case "team" -> a.length == 1 ? List.of("create", "invite", "join", "leave", "kick", "disband", "sethome", "home", "ff", "info", "vault", "level", "top") : null;
+            case "team" -> a.length == 1 ? List.of("create", "invite", "join", "leave", "kick", "disband", "sethome", "home", "ff", "info", "vault", "bank", "level", "top")
+                    : a.length == 2 && a[0].equalsIgnoreCase("bank") ? List.of("deposit", "withdraw", "allow", "history") : null;
+            case "contract" -> contractOptions(s, a);
+            case "rewards" -> a.length == 1 ? List.of("claim") : a.length == 2 && a[0].equalsIgnoreCase("claim") ? plugin.timedRewards.ids() : List.of();
+            case "tournament" -> a.length == 1 ? (s.hasPermission("cheatsmp.admin.tournament") ? List.of("join", "leave", "create", "start", "cancel") : List.of("join", "leave")) : List.of();
             case "killeffect" -> FunModule.EFFECTS;
             case "home", "delhome" -> s instanceof Player p ? plugin.travel.homeNames(p) : List.of();
             case "tpa", "freeze", "track", "report" -> a.length == 1 ? null : List.of();

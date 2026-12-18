@@ -52,6 +52,13 @@ public final class CommandNames {
         };
     }
 
+    /** A configured command as players would type it: "ban Notch 7d" becomes "cban Notch 7d". */
+    public static String display(String command) {
+        String text = command.startsWith("/") ? command.substring(1) : command;
+        String[] parts = text.split(" ", 2);
+        return "/" + (all().contains(parts[0].toLowerCase(Locale.ROOT)) ? label(parts[0].toLowerCase(Locale.ROOT)) : parts[0]) + (parts.length > 1 ? " " + parts[1] : "");
+    }
+
     /**
      * Makes a command written in a config ("/menu", "shop") work whatever the labels are: our own commands
      * become plugin:command, anything else is left alone. The result has no leading slash.
@@ -120,7 +127,7 @@ public final class CommandNames {
                 Command current = known.get(label);
                 boolean used = (current != null && !builtIn(current)) || other(plugin, known, label) != null;
                 if (used && !force) {
-                    plugin.getLogger().info("/" + label + " belongs to another plugin, so /" + name
+                    plugin.getLogger().info("/" + label + " belongs to another plugin, so /" + label(name)
                             + " stays at /" + prefix + name + " (write \"!" + label + "\" in aliases.yml to take it over)");
                 } else {
                     known.put(label, command);

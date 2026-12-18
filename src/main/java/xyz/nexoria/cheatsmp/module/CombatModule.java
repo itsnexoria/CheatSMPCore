@@ -18,7 +18,7 @@ public final class CombatModule implements Listener {
     private record Tag(long expires, UUID attacker) {}
 
     private final CheatSMPPlugin plugin;
-    private final Map<UUID, Tag> tags = new HashMap<>();
+    private final Map<UUID, Tag> tags = new java.util.concurrent.ConcurrentHashMap<>();
 
     private record Hit(double damage, long at) {}
     private final Map<UUID, Map<UUID, Hit>> damage = new HashMap<>(); // victim -> attacker
@@ -38,6 +38,12 @@ public final class CombatModule implements Listener {
     public boolean tagged(Player p) {
         Tag t = tags.get(p.getUniqueId());
         return plugin.enabled("combat") && t != null && t.expires > System.currentTimeMillis();
+    }
+
+    /** Whole seconds left on the combat tag, or 0 if not tagged. */
+    public long remaining(Player p) {
+        Tag t = tags.get(p.getUniqueId());
+        return t != null && tagged(p) ? Math.max(0, (t.expires - System.currentTimeMillis() + 999) / 1000) : 0;
     }
 
     public Player lastAttacker(Player p) {

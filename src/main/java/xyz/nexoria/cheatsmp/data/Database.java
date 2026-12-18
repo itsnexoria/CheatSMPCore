@@ -94,6 +94,8 @@ public final class Database {
         try (Statement s = c.createStatement()) {
             for (String table : tables) s.execute("CREATE TABLE IF NOT EXISTS " + table);
         }
+        migrateCommunityPeriodColumn(c, "community");
+        migrateCommunityPeriodColumn(c, "community_contrib");
         for (String column : new String[]{"assists INT NOT NULL DEFAULT 0", "elo INT NOT NULL DEFAULT 1000"}) {
             try (Statement s = c.createStatement()) { s.execute("ALTER TABLE players ADD COLUMN " + column); logStep(c, "players." + column.split(" ")[0]); }
             catch (SQLException exists) { plugin.debug("Column: " + exists.getMessage()); }
@@ -111,6 +113,27 @@ public final class Database {
         long cutoff = System.currentTimeMillis() - plugin.cfg("reputation").getLong("raids.log-retention-days", 30) * 86_400_000L;
         exec(c, "DELETE FROM raid_log WHERE at < ?", cutoff);
         exec(c, "DELETE FROM reports WHERE status = 'closed' AND handled < ?", System.currentTimeMillis() - 30L * 86_400_000L);
+    }
+
+    /** Older databases used `period`; current queries and schema use `span`. */
+    private void migrateCommunityPeriodColumn(Connection c, String table) throws SQLException {
+        boolean hasPeriod = false;
+        boolean hasSpan = false;
+        try (Statement s = c.createStatement(); ResultSet rs = s.executeQuery("SELECT * FROM " + table + " WHERE 1 = 0")) {
+            ResultSetMetaData columns = rs.getMetaData();
+            for (int i = 1; i <= columns.getColumnCount(); i++) {
+                String name = columns.getColumnName(i);
+                hasPeriod |= "period".equalsIgnoreCase(name);
+                hasSpan |= "span".equalsIgnoreCase(name);
+            }
+        }
+        if (hasPeriod && !hasSpan) {
+            try (Statement s = c.createStatement()) {
+                s.execute("ALTER TABLE " + table + " RENAME COLUMN period TO span");
+            }
+            logStep(c, table + ".period_to_span");
+            plugin.getLogger().info("Migrated " + table + ".period to .span");
+        }
     }
 
     public <T> CompletableFuture<T> call(Work<T> work) {

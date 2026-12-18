@@ -137,6 +137,7 @@ public final class Hub {
         row(page, 2,
                 entry("shop", Material.EMERALD, "<green>Server shop", "Buy and sell; prices follow demand", () -> run(p, "shop")),
                 entry("orders", Material.CHEST, "<yellow>Buy orders", "Request items or fill others' orders", () -> run(p, "order")),
+                entry("rewards", Material.ENDER_CHEST, "<green>Rewards", plugin.timedRewards.readyCount(p) > 0 ? "<yellow>" + plugin.timedRewards.readyCount(p) + " ready to claim!" : "Hourly, daily and weekly rewards", () -> plugin.timedRewards.open(p)),
                 entry("contracts", Material.WRITABLE_BOOK, "<gold>Contracts", "Hire hunters or take a job", () -> plugin.contractMenu.open(p, false, 0)),
                 entry("gambling", Material.SUNFLOWER, "<gold>Coinflip", "50/50 against another player", () -> coinflip(p)),
                 entry("gambling", Material.GOLD_BLOCK, "<gold>Jackpot", "Bigger stake, better odds", () -> jackpot(p)));

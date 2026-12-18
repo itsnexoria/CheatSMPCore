@@ -61,6 +61,7 @@ public final class Ledger implements Listener {
             case "Engagement" -> "reward";
             case "ContractModule" -> "contract";
             case "Challenges" -> "challenge";
+            case "TimedRewards" -> "reward";
             default -> type.toLowerCase(Locale.ROOT);
         };
     }

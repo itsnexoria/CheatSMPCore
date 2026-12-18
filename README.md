@@ -3,28 +3,17 @@ Paper 1.21.11, Java 21.
 
 ## Build
 Push to GitHub: Actions > build > download the `CheatSMPCore` artifact.
-Or locally (Gradle 8.14): `gradle build` -> `build/libs/CheatSMPCore-1.0.0.jar`.
+Or locally (Gradle 8.14): `gradle build` -> `build/libs/CheatSMPCore-1.0.8.jar`.
 
 ## Install
 1. Jar into `plugins/`. Add Vault + an economy plugin (required for bounties and money), optionally PlaceholderAPI, LuckPerms, DiscordSRV.
 2. Start once, edit `plugins/CheatSMPCore/*.yml`, restart. `/csm reload` applies everything except database.yml and save/refresh intervals.
 3. Velocity: enable modern forwarding (needed for `block-same-ip`). Install on the SMP backend only.
 
-## Commands
-| Command | Permission |
-|---|---|
-| /cheatsmp, /stats [player], /leaderboard <type>, /top (/csmtop), /bounty [top/list] | cheatsmp.use |
-| /bounty set <player> <amount> (target online) | cheatsmp.bounty.set |
-| /csm reload, info, debug | cheatsmp.admin.<name> |
-| /csm resetstats <p>, lookup <p> | cheatsmp.admin.<name> |
-| /csm bounty remove <p> (refunds) | cheatsmp.admin.bounty |
-| /csm raids <p or here> | cheatsmp.admin.raids |
+## Commands, permissions and placeholders
+See [COMMANDS.md](COMMANDS.md) for every command, the permission list and the PlaceholderAPI placeholders.
 
-`cheatsmp.admin` grants all admin nodes. `cheatsmp.combat.bypass` is not given to anyone by default.
-
-If EssentialsX claims `/top`, use `/csmtop`, or add `top` to Essentials `disabled-commands` and remap in `commands.yml`.
-
-Placeholders (online players): %cheatsmp_kills|deaths|kdr|streak|bounty|balance|playtime|reputation%
+Every command answers to `/c<name>` (`/cshop`, `/chome`, `/crtp`...) so none of them takes a name from another plugin. Add the names you prefer in `aliases.yml`.
 
 ## Turning features off
 Set the module to `false` in `modules.yml`, then `/csm reload`. With `raids` off, block ownership is still recorded so it stays accurate. Command names stay registered; if another plugin needs `/pvp`, `/events`, `/stats` or `/bounty`, remap it in the server's `commands.yml`.
@@ -64,7 +53,7 @@ Stop the server, replace the jar, start. New settings are added to your existing
 With an arena (`/csm duel a|b`) fights are sealed, players are returned and their health restored. Without one, duels happen in place with no immunity: outside damage ends them.
 
 ## Command names
-`aliases.yml` lists every name per command. Disabled modules free their names for other plugins. Apply with `/csm reload`.
+Each command answers to `/c<name>`; `aliases.yml` adds extra names (`shop: [shop, store]`, or `"!shop"` to take a name another plugin uses). Disabled modules free their names. Apply with `/csm reload`.
 
 ## v10 features
 - `/pass`: season tiers fed by quests (`pass.yml`).

@@ -5,6 +5,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataType;
 import xyz.nexoria.cheatsmp.CheatSMPPlugin;
+import xyz.nexoria.cheatsmp.module.event.Rewards;
 import xyz.nexoria.cheatsmp.util.Text;
 
 import java.time.LocalDate;
@@ -54,7 +55,7 @@ public final class QuestModule {
                 p.getPersistentDataContainer().set(key(period, id), PersistentDataType.STRING, stamp(period) + ":" + after);
                 if (after < goal) continue;
                 double money = q.getDouble("money");
-                if (money > 0 && plugin.hooks.hasEconomy()) plugin.hooks.deposit(p, money);
+                Rewards.give(plugin, p, q);
                 Text.send(plugin, p, "quest-done", "name", q.getString("name", id), "money", money);
                 plugin.pass.add(p, q.getLong("xp", plugin.cfg("pass").getLong(period + "-quest-xp")));
             }

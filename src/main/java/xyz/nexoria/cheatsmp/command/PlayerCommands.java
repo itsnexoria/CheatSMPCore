@@ -54,7 +54,7 @@ public final class PlayerCommands implements TabExecutor {
                 if (a.length == 2 && first.equals("accept")) plugin.gamble.accept(p, a[1]);
                 else if (first.equals("cancel")) plugin.gamble.cancel(p);
                 else if (a.length == 1) plugin.gamble.open(p, number(a[0]));
-                else usage(p, "/cf <amount> | accept <player> | cancel");
+                else usage(p, "/coinflip <amount> | accept <player> | cancel");
             }
             case "jackpot" -> {
                 if (a.length == 2 && first.equals("join")) plugin.gamble.join(p, number(a[1]));
