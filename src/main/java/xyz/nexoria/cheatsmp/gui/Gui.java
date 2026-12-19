@@ -6,6 +6,8 @@ import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -17,6 +19,7 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.components.CustomModelDataComponent;
 import org.jetbrains.annotations.NotNull;
 import xyz.nexoria.cheatsmp.CheatSMPPlugin;
 import xyz.nexoria.cheatsmp.util.Text;
@@ -29,7 +32,6 @@ public final class Gui implements Listener {
     public static final class Page implements InventoryHolder {
         private final Map<Integer, Consumer<ClickType>> actions = new HashMap<>();
         private Inventory inventory;
-        private boolean framed = true;
         @Override public @NotNull Inventory getInventory() { return inventory; }
 
         public void set(int slot, ItemStack stack) {
@@ -44,9 +46,12 @@ public final class Gui implements Listener {
     }
 
     private final CheatSMPPlugin plugin;
+    /** Static helpers (icons, titles) read textures.yml through this. */
+    private static CheatSMPPlugin active;
 
     public Gui(CheatSMPPlugin plugin) {
         this.plugin = plugin;
+        active = plugin;
     }
 
     private static Component line(String mini) {
@@ -64,61 +69,52 @@ public final class Gui implements Listener {
         meta.lore(lore.stream().map(l -> line("<gray>" + l)).toList());
         meta.addItemFlags(ItemFlag.values());
         stack.setItemMeta(meta);
+        return retexture(stack, null);
+    }
+
+    /** For menus that build their own items: applies the texture configured for the item's Material. */
+    public static ItemStack textured(ItemStack stack) {
+        return retexture(stack, null);
+    }
+
+    /** Gives an icon the resource-pack texture configured for this id in textures.yml, if there is one. */
+    public static ItemStack id(String id, ItemStack stack) {
+        return retexture(stack, id.toLowerCase(Locale.ROOT));
+    }
+
+    /** id == null looks the icon up by its Material, otherwise by id. */
+    private static ItemStack retexture(ItemStack stack, String id) {
+        CheatSMPPlugin plugin = active;
+        if (plugin == null || !plugin.cfg("textures").getBoolean("enabled", true)) return stack;
+        ConfigurationSection items = plugin.cfg("textures").getConfigurationSection("items");
+        ConfigurationSection section = items == null ? null : items.getConfigurationSection(id == null ? stack.getType().name() : id);
+        if (section == null) return stack;
+        Material base = Material.matchMaterial(section.getString("material", ""));
+        if (base != null && base.isItem() && base != stack.getType()) stack = stack.withType(base);
+        ItemMeta meta = stack.getItemMeta();
+        if (meta == null) return stack;
+        String modelName = section.getString("item-model", "").trim().toLowerCase(Locale.ROOT);
+        NamespacedKey model = modelName.isEmpty() ? null : NamespacedKey.fromString(modelName);
+        if (model != null) meta.setItemModel(model);
+        if (section.contains("custom-model-data") || section.contains("custom-model-strings")) {
+            CustomModelDataComponent data = meta.getCustomModelDataComponent();
+            if (section.contains("custom-model-data")) data.setFloats(List.of((float) section.getDouble("custom-model-data")));
+            if (section.contains("custom-model-strings")) data.setStrings(section.getStringList("custom-model-strings"));
+            meta.setCustomModelDataComponent(data);
+        }
+        if (section.getBoolean("hide-tooltip", false)) meta.setHideTooltip(true);
+        stack.setItemMeta(meta);
         return stack;
     }
 
     public static Component title(CheatSMPPlugin plugin, String name) {
-        String image = titleImage(name);
-        if (image != null) return Component.text(image);
+        var textures = plugin.cfg("textures");
+        if (textures.getBoolean("enabled", true)) {
+            // "Notes: Steve" is configured as "Notes"
+            String custom = textures.getString("titles." + name, textures.getString("titles." + name.split(":", 2)[0].trim(), ""));
+            if (custom != null && !custom.isBlank()) return MiniMessage.miniMessage().deserialize(custom.replace("{name}", name));
+        }
         return MiniMessage.miniMessage().deserialize(plugin.cfg("menus").getString("title-prefix", "") + "<dark_gray>" + name);
-    }
-
-    private static String titleImage(String name) {
-        return switch (name.toLowerCase(Locale.ROOT)) {
-            case "main menu" -> "\uE127";
-            case "random teleport" -> "\uE128";
-            case "rewards" -> "\uE129";
-            default -> null;
-        };
-    }
-
-    /** Uses an ItemsAdder item for artwork when the server has loaded the matching pack content. */
-    public static ItemStack customIcon(String id, Material fallback, String name, String... lore) {
-        ItemStack base = null;
-        try {
-            Class<?> customStack = Class.forName("dev.lone.itemsadder.api.CustomStack");
-            Object custom = customStack.getMethod("getInstance", String.class).invoke(null, "cheatsmp_guis:" + id);
-            if (custom != null) base = (ItemStack) customStack.getMethod("getItemStack").invoke(custom);
-        } catch (ReflectiveOperationException | LinkageError ignored) {
-            // Keep menus usable when ItemsAdder is unavailable or the content has not loaded yet.
-        }
-        if (base != null) {
-            int model = switch (id) {
-                case "menu_duels" -> 11000;
-                case "menu_bounties" -> 11001;
-                case "menu_events" -> 11002;
-                case "menu_tournaments" -> 11003;
-                case "menu_shop" -> 11004;
-                case "menu_orders" -> 11005;
-                case "menu_contracts" -> 11006;
-                case "menu_coinflip" -> 11007;
-                case "menu_quests" -> 11008;
-                case "menu_battlepass" -> 11009;
-                case "menu_titles" -> 11010;
-                case "menu_leaderboards" -> 11011;
-                case "menu_teams" -> 11012;
-                case "menu_allies" -> 11013;
-                case "menu_homes" -> 11014;
-                case "menu_rtp" -> 11015;
-                default -> -1;
-            };
-            if (model >= 0) {
-                var meta = base.getItemMeta();
-                meta.setCustomModelData(model);
-                base.setItemMeta(meta);
-            }
-        }
-        return style(base == null ? new ItemStack(fallback) : base.clone(), name, Arrays.asList(lore));
     }
 
     /** Adds the click line to a button's tooltip, unless it already has one. */
@@ -136,15 +132,15 @@ public final class Gui implements Listener {
     }
 
     public static ItemStack back() {
-        return icon(Material.ARROW, "<red>\u00ab Back", "Return to the previous menu");
+        return id("back", icon(Material.ARROW, "<red>\u00ab Back", "Return to the previous menu"));
     }
 
     public static ItemStack previous() {
-        return icon(Material.SPECTRAL_ARROW, "<yellow>\u2039 Previous page");
+        return id("previous", icon(Material.SPECTRAL_ARROW, "<yellow>\u2039 Previous page"));
     }
 
     public static ItemStack next() {
-        return icon(Material.SPECTRAL_ARROW, "<yellow>Next page \u203a");
+        return id("next", icon(Material.SPECTRAL_ARROW, "<yellow>Next page \u203a"));
     }
 
     private static ItemStack pane(CheatSMPPlugin plugin, String key, String fallback) {
@@ -155,7 +151,7 @@ public final class Gui implements Listener {
         ItemMeta meta = pane.getItemMeta();
         meta.setHideTooltip(true);
         pane.setItemMeta(meta);
-        return pane;
+        return id("frame." + key, retexture(pane, null));
     }
 
     /**
@@ -184,13 +180,12 @@ public final class Gui implements Listener {
 
     public Page page(String title, int rows) {
         Page page = new Page();
-        page.framed = titleImage(title) == null;
         page.inventory = Bukkit.createInventory(page, rows * 9, title(plugin, title));
         return page;
     }
 
     public void show(Player p, Page page) {
-        if (page.framed) frame(plugin, page.inventory, 0, page.inventory.getSize());
+        frame(plugin, page.inventory, 0, page.inventory.getSize());
         p.openInventory(page.inventory);
     }
 

@@ -4,6 +4,7 @@
 
 Every command answers to `/c<name>` so nothing here can ever take a name from another plugin: `/cshop`, `/chome`, `/crtp`, `/ctpa`, `/cteam`, `/cbounty`, `/cmenu` and so on. Names that already start with c keep theirs: `/csm`, `/cheatsmp`, `/coinflip`, `/contract`, `/challenges`.
 
+- `/rewards` and `/quests` also work without the c (the `plain-names` list in `aliases.yml`), unless another plugin already uses those names.
 - **Give a command another name** in `aliases.yml`, for example `shop: [shop, store]`. Apply it with `/csm reload`.
   - A name another plugin already uses is left to that plugin. Ours stays at its `/c<name>`.
   - Write `"!shop"` to take a name over anyway.
@@ -167,10 +168,20 @@ Identifier `cheatsmp`, for example `%cheatsmp_kills%`. They use cached data, so 
 | `%cheatsmp_season%` | Current season number. |
 | `%cheatsmp_in_combat%`, `_combat_tag%` | `true` or `false`, and seconds left on the tag. |
 
+## Custom textures and menu backgrounds
+
+`textures.yml` lets menus use textures from your server resource pack. It is empty by default, so menus look normal until you fill it in. Apply changes with `/csm reload`.
+
+- **Icons** (`items:`): restyle any menu icon with an item model from your pack (`item-model: "mypack:menu/shop"`) or a `custom-model-data` number, and optionally swap the base item or hide the tooltip. The key is an icon id or a Material name (every menu icon of that material). Ids: `back`, `previous`, `next`, `frame.ring`, `frame.corner`, `frame.fill`, and `hub.<module>` for the main menu buttons (`hub.shop`, `hub.rewards`, `hub.contracts`, `hub.help`, `hub.staff` ...). The full list is in the file's header. An id wins over a Material entry. Avoid a `PLAYER_HEAD` entry, because player heads show skins.
+- **Menu titles** (`titles:`): replace a menu's title, for example with a bitmap-font glyph that draws a full background behind the slots. Use the menu name as the key (`Shop`, `Rewards`, `Contracts`, `Community challenges`); for names that include a player or team (`Notes: Steve`) use the part before the colon. Match the background to the menu's number of rows.
+- To hide the default glass border, clear `ring`, `corner` and `fill` in `menus.yml` or give the `frame.*` ids a blank, tooltip-less item model.
+- Your players need the resource pack: set it in `server.properties` (or via your proxy), and use pack formats that support item models (1.21.2+) or custom model data.
+
 ## Files the plugin creates
 
 | File | What it is |
 |---|---|
+| `textures.yml` | Resource-pack textures for menu icons and menu titles. |
 | `features.yml` | Ledger and alerts, purchase confirmations, playtime rewards, guide, announcements, contracts, tournaments, team bank, punishment templates. |
 | `challenges.yml` | Community challenge pool and rewards. |
 | `events.yml`, `locations.yml` | Event timing and rewards, and the places staff set with `/csm`. |

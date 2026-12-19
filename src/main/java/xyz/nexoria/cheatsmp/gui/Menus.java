@@ -48,7 +48,7 @@ public final class Menus implements Listener {
         meta.lore(lore.stream().map(l -> plainStyle(l.colorIfAbsent(net.kyori.adventure.text.format.NamedTextColor.GRAY))).toList());
         meta.addItemFlags(org.bukkit.inventory.ItemFlag.values());
         stack.setItemMeta(meta);
-        return stack;
+        return Gui.textured(stack);
     }
 
     private static Component plainStyle(Component c) {

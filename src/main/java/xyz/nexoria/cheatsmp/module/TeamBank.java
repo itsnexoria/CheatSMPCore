@@ -135,6 +135,7 @@ public final class TeamBank {
         var cfg = plugin.cfg("features");
         if (!plugin.enabled("teambank") || team == null) { Text.send(plugin, p, "busy"); return; }
         if (!canWithdraw(p.getUniqueId())) { Text.send(plugin, p, "bank-denied-withdraw"); return; }
+        lastWithdraw.values().removeIf(at -> System.currentTimeMillis() - at > 3_600_000L);
         long wait = cfg.getLong("team-bank.withdraw-cooldown-seconds", 60) * 1000 - (System.currentTimeMillis() - lastWithdraw.getOrDefault(p.getUniqueId(), 0L));
         if (wait > 0 && !plugin.teams.isOwner(p.getUniqueId())) { Text.send(plugin, p, "bank-cooldown", "seconds", wait / 1000 + 1); return; }
         if (amount > balance(team)) { Text.send(plugin, p, "bank-insufficient"); return; }

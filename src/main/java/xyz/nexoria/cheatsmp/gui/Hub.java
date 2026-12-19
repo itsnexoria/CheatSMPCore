@@ -160,15 +160,15 @@ public final class Hub {
                 entry("scoreboard", Material.ITEM_FRAME, "<white>Sidebar", "Show or hide your sidebar", () -> run(p, "sb")));
 
         // bottom row: help in the middle, staff tools at the edges
-        if (on("ledger")) page.button(45, Gui.icon(Material.WRITABLE_BOOK, "<yellow>Transactions", "Your recent money changes"), c -> plugin.ledgerMenu.open(p));
-        if (on("reports")) page.button(48, Gui.icon(Material.CLOCK, "<yellow>My reports", "See what staff did about them"), c -> plugin.staffTools.myReports(p));
-        if (on("reports")) page.button(47, Gui.icon(Material.BELL, "<red>Report a player", "Tell staff about a problem"), c -> report(p));
-        page.button(49, Gui.icon(Material.BOOK, "<green>Rules and help", helpLines()), c -> p.closeInventory());
+        if (on("ledger")) page.button(45, Gui.id("hub.ledger", Gui.icon(Material.WRITABLE_BOOK, "<yellow>Transactions", "Your recent money changes")), c -> plugin.ledgerMenu.open(p));
+        if (on("reports")) page.button(48, Gui.id("hub.myreports", Gui.icon(Material.CLOCK, "<yellow>My reports", "See what staff did about them")), c -> plugin.staffTools.myReports(p));
+        if (on("reports")) page.button(47, Gui.id("hub.report", Gui.icon(Material.BELL, "<red>Report a player", "Tell staff about a problem")), c -> report(p));
+        page.button(49, Gui.id("hub.help", Gui.icon(Material.BOOK, "<green>Rules and help", helpLines())), c -> p.closeInventory());
         if (p.hasPermission("cheatsmp.admin.staffgui") && on("moderation")) {
-            page.button(51, Gui.icon(Material.IRON_AXE, "<red>Staff menu", "Moderate players"), c -> run(p, "staff"));
+            page.button(51, Gui.id("hub.staff", Gui.icon(Material.IRON_AXE, "<red>Staff menu", "Moderate players")), c -> run(p, "staff"));
         }
         if (p.hasPermission("cheatsmp.admin.config")) {
-            page.button(53, Gui.icon(Material.COMPARATOR, "<gray>Server config", "Toggle modules and settings"), c -> run(p, "csm config"));
+            page.button(53, Gui.id("hub.config", Gui.icon(Material.COMPARATOR, "<gray>Server config", "Toggle modules and settings")), c -> run(p, "csm config"));
         }
         gui.show(p, page);
     }
@@ -194,7 +194,7 @@ public final class Hub {
         int[] at = SPREAD[Math.min(shown.size(), 7)];
         for (int i = 0; i < at.length; i++) {
             Entry e = shown.get(i);
-            page.button(row * 9 + 1 + at[i], Gui.icon(e.material(), e.name(), e.about(), "", "<yellow>\u25b8 Click to open"), c -> e.open().run());
+            page.button(row * 9 + 1 + at[i], Gui.id("hub." + (e.module() == null ? "events" : e.module()), Gui.icon(e.material(), e.name(), e.about(), "", "<yellow>\u25b8 Click to open")), c -> e.open().run());
         }
     }
 

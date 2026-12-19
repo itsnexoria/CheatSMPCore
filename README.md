@@ -3,7 +3,7 @@ Paper 1.21.11, Java 21.
 
 ## Build
 Push to GitHub: Actions > build > download the `CheatSMPCore` artifact.
-Or locally (Gradle 8.14): `gradle build` -> `build/libs/CheatSMPCore-1.0.8.jar`.
+Or locally (Gradle 8.14): `gradle build` -> `build/libs/CheatSMPCore-1.0.10.jar`.
 
 ## Install
 1. Jar into `plugins/`. Add Vault + an economy plugin (required for bounties and money), optionally PlaceholderAPI, LuckPerms, DiscordSRV.

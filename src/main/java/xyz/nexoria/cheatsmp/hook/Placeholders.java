@@ -22,6 +22,15 @@ final class Placeholders extends PlaceholderExpansion {
 
     @Override
     public String onRequest(OfflinePlayer player, @NotNull String params) {
+        try {
+            return request(player, params);
+        } catch (RuntimeException e) {
+            // scoreboards ask before every module has finished starting
+            return "";
+        }
+    }
+
+    private String request(OfflinePlayer player, String params) {
         if (player == null) return "";
         if (params.equals("bounty")) return Board.MONEY.format(plugin.bounties.total(player.getUniqueId()));
         java.util.UUID id = player.getUniqueId();
@@ -63,7 +72,8 @@ final class Placeholders extends PlaceholderExpansion {
             case "raids" -> String.valueOf(d.raids);
             case "bounties_claimed" -> String.valueOf(d.bountiesClaimed);
             case "blocks_mined" -> String.valueOf(d.blocksMined);
-            case "playtime_hours" -> String.valueOf(d.playtime / 3600);
+            case "playtime_hours" -> String.valueOf((player.getPlayer() == null ? d.playtime
+                    : player.getPlayer().getStatistic(org.bukkit.Statistic.PLAY_ONE_MINUTE) / 20L) / 3600);
             default -> null;
         };
     }

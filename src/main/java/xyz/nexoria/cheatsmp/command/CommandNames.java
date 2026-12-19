@@ -114,6 +114,8 @@ public final class CommandNames {
             // every command answers to its c-label; aliases.yml adds more names (the old shipped defaults mean "none")
             List<String> labels = new ArrayList<>();
             labels.add(label(name));
+            // names listed under plain-names in aliases.yml also work without the c, as long as nobody else uses them
+            if (plugin.cfg("aliases").getStringList("plain-names").contains(name)) labels.add(name);
             List<String> extra = plugin.cfg("aliases").getStringList(name);
             if (!extra.equals(legacy(name))) labels.addAll(extra);
             // csm always stays, or nothing could be turned back on

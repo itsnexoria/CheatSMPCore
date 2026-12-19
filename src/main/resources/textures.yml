@@ -1,0 +1,39 @@
+# Custom textures for menus, using your server resource pack.
+# Nothing here is needed for the menus to work; with the lists below empty they look like plain items.
+# Apply changes with /csm reload (menus pick them up the next time they are opened).
+#
+# 1) ICONS (items:)
+#    Each entry restyles menu icons. The key is either
+#      - an icon id:        back, previous, next, frame.ring, frame.corner, frame.fill, hub.<module>
+#                           (hub ids: duels, bounties, events, tournaments, challenges, killeffects, shop, orders,
+#                            rewards, contracts, gambling, quests, battlepass, achievements, stats, reputation,
+#                            seasons, playtimerewards, teams, allies, homes, tpa, rtp, recruit, scoreboard,
+#                            plus help, report, myreports, staff, config, ledger on the bottom row), or
+#      - a Material name:   every menu icon of that material, for example DIAMOND_SWORD
+#    An icon id wins over a Material entry.
+#    Options (use any):
+#      item-model: "namespace:path"      item model from the pack (1.21.2+), the recommended way
+#      custom-model-data: 1234           number for packs that use custom_model_data
+#      custom-model-strings: ["a", "b"]  string values for custom_model_data (1.21.4+)
+#      material: PAPER                   use another base item
+#      hide-tooltip: true                no name or lore on hover (good for blank filler panes)
+#
+# 2) TITLES (titles:)
+#    Replaces a menu's title. Use it with a bitmap font in your pack to draw a full background behind the
+#    slots. The key is the menu name (Shop, Rewards, Contracts, Community challenges, Tournament ...); for
+#    menus whose name has a player or team in it ("Notes: Steve") use the part before the colon.
+#    The value is MiniMessage and may use fonts. {name} is replaced by the full menu name.
+#    Pick the right number of rows in your background: it has to match the menu's size.
+
+enabled: true
+
+titles: {}
+#  Shop: "<white><font:mypack:gui>\uF808\uE001</font>"
+
+items: {}
+#  back:          { item-model: "mypack:menu/back" }
+#  previous:      { item-model: "mypack:menu/previous" }
+#  next:          { item-model: "mypack:menu/next" }
+#  frame.fill:    { item-model: "mypack:menu/blank", hide-tooltip: true }
+#  hub.shop:      { custom-model-data: 1001 }
+#  DIAMOND_SWORD: { custom-model-data: 2001 }

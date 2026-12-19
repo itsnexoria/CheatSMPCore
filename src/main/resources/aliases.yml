@@ -7,6 +7,10 @@
 #   - write "!shop" to take a name over anyway
 #   - /cheatsmpcore:<command> always works for enabled modules
 # Disabled modules (modules.yml) free their names automatically. Apply changes with /csm reload.
+#
+# plain-names: commands that ALSO answer without the c (/rewards and /quests). They never take a name another
+# plugin already uses. Add or remove names here.
+plain-names: [rewards, quests]
 ally: []
 appeal: []
 ban: []

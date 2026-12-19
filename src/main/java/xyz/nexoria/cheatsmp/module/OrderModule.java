@@ -56,6 +56,11 @@ public final class OrderModule {
     /** A large order is only placed when the same command is repeated shortly after. */
     private boolean confirmed(Player p, String signature) {
         long now = System.currentTimeMillis();
+        awaitingUntil.entrySet().removeIf(entry -> {
+            if (entry.getValue() >= now) return false;
+            awaiting.remove(entry.getKey());
+            return true;
+        });
         if (signature.equals(awaiting.get(p.getUniqueId())) && now < awaitingUntil.getOrDefault(p.getUniqueId(), 0L)) {
             awaiting.remove(p.getUniqueId());
             return true;

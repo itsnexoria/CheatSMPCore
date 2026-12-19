@@ -45,7 +45,7 @@ public final class TimedRewards implements Listener {
     }
 
     private NamespacedKey key(String id) {
-        return new NamespacedKey(plugin, "reward_" + id.toLowerCase(Locale.ROOT));
+        return new NamespacedKey(plugin, "reward_" + id.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9._-]", "_"));
     }
 
     /** How long a tier waits between claims; falls back to an hour if the config value makes no sense. */

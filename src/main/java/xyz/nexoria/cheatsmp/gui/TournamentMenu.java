@@ -77,10 +77,13 @@ public final class TournamentMenu {
                 int shown = Math.max(0, Math.min(view < 0 ? t.currentRound() : view, rounds.size() - 1));
                 int total = Math.max(rounds.size(), 1);
                 menu.set(4, Gui.icon(Material.TRIDENT, "<gold><bold>" + t.title(), "Round <white>" + (t.currentRound() + 1), "Players <white>" + t.entrants().size()));
-                for (int i = 0; i < Math.min(7, rounds.size()); i++) {
+                int roundsInBracket = Math.max(t.totalRounds(), rounds.size());
+                for (int i = 0; i < Math.min(7, roundsInBracket); i++) {
                     int index = i;
-                    menu.button(10 + i, Gui.icon(i == shown ? Material.LIME_DYE : Material.PAPER, (i == shown ? "<green>" : "<white>") + roundName(i, Math.max(rounds.size(), 1)),
-                            i == t.currentRound() ? "Being played now" : i < t.currentRound() ? "Finished" : "Waiting"), c -> open(p, index));
+                    ItemStack tab = Gui.icon(i == shown ? Material.LIME_DYE : Material.PAPER, (i == shown ? "<green>" : "<white>") + roundName(i, roundsInBracket),
+                            i == t.currentRound() ? "Being played now" : i < t.currentRound() ? "Finished" : "Not started");
+                    if (i < rounds.size()) menu.button(10 + i, tab, c -> open(p, index));
+                    else menu.set(10 + i, tab);
                 }
                 List<Match> matches = rounds.get(shown);
                 for (int i = 0; i < Math.min(21, matches.size()); i++) {

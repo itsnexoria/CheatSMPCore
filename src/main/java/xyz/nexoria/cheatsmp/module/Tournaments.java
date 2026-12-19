@@ -64,6 +64,7 @@ public final class Tournaments {
     public long startsAt() { return startsAt; }
     public double pool() { return pool; }
     public int currentRound() { return round; }
+    public int totalRounds() { return totalRounds; }
     public List<Entrant> entrants() { return List.copyOf(entrants.values()); }
     public List<List<Match>> rounds() { return rounds; }
     public boolean joined(UUID id) { return entrants.containsKey(id); }

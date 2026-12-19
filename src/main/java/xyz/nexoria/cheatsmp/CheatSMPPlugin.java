@@ -41,7 +41,7 @@ import java.util.logging.Level;
 public final class CheatSMPPlugin extends JavaPlugin {
     private static final String[] FILES = {"config", "combat", "bounties", "killstreaks", "reputation", "messages", "gui", "database",
             "modules", "locations", "protection", "zones", "events",
-            "extras", "quests", "achievements", "discord", "more", "shop", "social", "kits", "aliases", "pass", "menus", "leaderboards", "features", "challenges"};
+            "extras", "quests", "achievements", "discord", "more", "shop", "social", "kits", "aliases", "pass", "menus", "leaderboards", "features", "challenges", "textures"};
     private final Map<String, YamlConfiguration> configs = new HashMap<>();
     private final Set<String> broken = new HashSet<>();
 
