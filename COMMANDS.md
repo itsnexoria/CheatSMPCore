@@ -22,7 +22,8 @@ In the lists below `<x>` is required and `[x]` is optional. Amounts accept suffi
 | `/cheatsmp`, `/cmenu` | Main menu. Almost everything is reachable from here. |
 | `/cstats [player]` | Stats profile. |
 | `/ctop`, `/cleaderboards`, `/cleaderboard <type>` | Leaderboards. |
-| `/cevents` | KOTH, airdrop, boss, blood moon and contest status. |
+| `/cevents` | Events menu: status of KOTH, airdrop, boss, blood moon and contest, and a button to turn alerts on or off per event. |
+| `/cevents signup <event>` | Get a reminder before that event and a title and sound when it starts (run again to turn it off). Reminder times are `signup.remind-minutes` in `events.yml`. |
 | `/cpvp on` | End your new-player protection early. |
 | `/csb` | Show or hide your sidebar. |
 | `/cguide` | New-player tips (click one to try it). |
@@ -102,7 +103,9 @@ Staff commands need the permission shown in the permissions table below. `cheats
 | `koth set <radius>` | Set the KOTH hill where you stand. A hill must be set for KOTH to start. |
 | `boss set` | Set the boss spawn point. Required for the boss event. |
 | `duel a`, `duel b` | Set the two duel arena spawn points. Also needed for tournaments. |
+| `event` | Status of every event, including what still needs setting up. |
 | `event <start or stop> <koth, airdrop, boss, bloodmoon, contest>` | Start or stop an event. A failed start says why. |
+| `setup` | Checklist of what still needs doing: economy, duel arena, KOTH hill, boss spawn, airdrop world. Problems are also logged at startup. |
 | `kit save <name>`, `kit delete <name>` | Duel kits from your inventory. |
 | `holo create <board>`, `holo remove <board>` | Leaderboard holograms. |
 | `season end confirm` | End the season (rewards, then a fresh start). |

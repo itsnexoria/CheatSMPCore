@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
 final class WorldCommands {
     // subcommand=permission suffix
     static final Map<String, String> NODES = Arrays.stream(("zone=zones koth=events boss=events event=events untag=combat alts=alts "
-            + "backup=backup config=config holo=holograms season=seasons duel=zones reports=reports rollback=rollback kit=kits tx=tx econreport=tx audit=audit metrics=metrics").split(" "))
+            + "backup=backup config=config holo=holograms season=seasons duel=zones reports=reports rollback=rollback kit=kits tx=tx econreport=tx audit=audit metrics=metrics setup=info").split(" "))
             .map(pair -> pair.split("=")).collect(Collectors.toMap(p -> p[0], p -> p[1]));
     private final CheatSMPPlugin plugin;
 
@@ -130,6 +130,7 @@ final class WorldCommands {
                 saved(s);
             }
             case "event" -> {
+                if (a.length == 1) { plugin.events.status(s); return; }
                 if (a.length != 3 || !(arg.equals("start") || arg.equals("stop"))) { usage(s); return; }
                 String why = plugin.events.set(a[2].toLowerCase(Locale.ROOT), arg.equals("start"));
                 if (why == null) {
@@ -168,6 +169,7 @@ final class WorldCommands {
                 }), lines -> lines.forEach(line -> s.sendMessage(Component.text(line))), () -> Text.send(plugin, s, "db-error"));
             }
             case "metrics" -> plugin.metrics.report(s);
+            case "setup" -> plugin.setup.send(s);
             case "backup" -> plugin.db.then(plugin.db.backup(), name -> s.sendMessage(Component.text("Backup: " + name)),
                     () -> Text.send(plugin, s, "db-error"));
             default -> usage(s);
@@ -190,6 +192,6 @@ final class WorldCommands {
     }
 
     static List<String> names() {
-        return List.of("zone", "koth", "boss", "event", "untag", "alts", "backup", "config", "holo", "season", "duel", "reports", "rollback", "kit", "tx", "econreport", "audit", "metrics");
+        return List.of("zone", "koth", "boss", "event", "untag", "alts", "backup", "config", "holo", "season", "duel", "reports", "rollback", "kit", "tx", "econreport", "audit", "metrics", "setup");
     }
 }

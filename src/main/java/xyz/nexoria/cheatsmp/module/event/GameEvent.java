@@ -49,6 +49,7 @@ public abstract class GameEvent implements Listener {
         if (active || !plugin.enabled(module)) return false;
         seconds = 0;
         active = begin();
+        if (active) plugin.events.notifyStart(this);
         return active;
     }
 

@@ -95,6 +95,7 @@ public final class CheatSMPPlugin extends JavaPlugin {
     public ContractMenu contractMenu;
     public Challenges challenges;
     public Tournaments tournaments;
+    public SetupCheck setup;
     public TimedRewards timedRewards;
     public TeamBank teamBank;
     public TeamBankMenu teamBankMenu;
@@ -160,6 +161,8 @@ public final class CheatSMPPlugin extends JavaPlugin {
             contractMenu = new ContractMenu(this);
             challenges = new Challenges(this);
             tournaments = new Tournaments(this);
+            setup = new SetupCheck(this);
+            Bukkit.getScheduler().runTaskLater(this, setup::logProblems, 100L);
             timedRewards = new TimedRewards(this);
             teamBank = new TeamBank(this);
             teamBankMenu = new TeamBankMenu(this);
@@ -218,7 +221,7 @@ public final class CheatSMPPlugin extends JavaPlugin {
         Bukkit.getScheduler().runTaskTimer(this, travel::tick, 10L, 10L);
         Bukkit.getScheduler().runTaskTimer(this, fun::tick, 20L, 20L);
         Bukkit.getScheduler().runTaskTimer(this, () -> { duelExtras.tick(); indicators.tick(); }, 20L, 20L);
-        Bukkit.getScheduler().runTaskTimer(this, () -> { shop.recover(); shop.save(); recruits.tick(); engagement.tickMinute(); metrics.tickMinute(); contracts.tickMinute(); challenges.tickMinute(); tournaments.tickMinute(); timedRewards.tickMinute(); events.save(); teamPerks.flush(); rankings.snapshotAll(); }, 1200L, 1200L);
+        Bukkit.getScheduler().runTaskTimer(this, () -> { shop.recover(); shop.save(); recruits.tick(); engagement.tickMinute(); metrics.tickMinute(); contracts.tickMinute(); challenges.tickMinute(); tournaments.tickMinute(); timedRewards.tickMinute(); events.tickMinute(); events.save(); teamPerks.flush(); rankings.snapshotAll(); }, 1200L, 1200L);
         ModCommands modCommands = new ModCommands(this);
         for (String name : ModCommands.NAMES) {
             getCommand(name).setExecutor(modCommands);

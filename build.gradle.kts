@@ -1,6 +1,6 @@
 plugins { java }
 group = "xyz.nexoria"
-version = "1.0.10"
+version = "1.0.11"
 repositories {
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/")

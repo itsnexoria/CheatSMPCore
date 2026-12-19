@@ -19,6 +19,7 @@ public final class ConfigUpdater {
             "quests", List.of("daily", "weekly", "season"),
             "features", List.of("playtime-rewards.milestones", "moderation.templates", "rewards.tiers"),
             "challenges", List.of("daily.pool", "weekly.pool"),
+            "events", List.of("contest.types"),
             "achievements", List.of(""),
             "extras", List.of("limits.tile-entities-per-chunk"));
 

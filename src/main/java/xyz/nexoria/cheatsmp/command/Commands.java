@@ -49,7 +49,9 @@ public final class Commands implements TabExecutor {
                 else s.sendMessage(Component.text("/cpvp on"));
             }
             case "events" -> {
-                if (s instanceof Player p && plugin.enabled("gui")) plugin.hub.events(p); else plugin.events.status(s);
+                if (a.length >= 1 && a[0].equalsIgnoreCase("signup")) {
+                    if (s instanceof Player p) plugin.events.signupCommand(p, a.length > 1 ? a[1] : null); else send(s, "players-only");
+                } else if (s instanceof Player p && plugin.enabled("gui")) plugin.hub.events(p); else plugin.events.status(s);
             }
             case "cheatsmp", "menu" -> {
                 if (s instanceof Player p) plugin.menus.main(p); else send(s, "players-only");
@@ -224,7 +226,8 @@ public final class Commands implements TabExecutor {
                 case "bounty" -> List.of("set", "top", "list");
                 case "leaderboard" -> boardIds();
                 case "pvp" -> List.of("on");
-                case "events", "leaderboards" -> List.of();
+                case "events" -> a.length == 1 ? List.of("signup") : a.length == 2 && a[0].equalsIgnoreCase("signup") ? plugin.events.ids() : List.of();
+                case "leaderboards" -> List.of();
                 case "csm" -> s.hasPermission("cheatsmp.admin")
                         ? Stream.concat(Stream.of("reload", "info", "debug", "resetstats", "bounty", "lookup", "raids"), WorldCommands.names().stream()).toList() : List.of();
                 case "stats" -> null;

@@ -280,9 +280,17 @@ public final class Hub {
                 case "bloodmoon" -> Material.REDSTONE_BLOCK;
                 default -> Material.IRON_PICKAXE;
             };
+            boolean alerts = plugin.events.signups(p).contains(e.id());
             page.button(slot++, Gui.icon(icon, "<gold>" + e.id(), "Status: <white>" + e.status(),
-                    staff ? "<yellow>Left: start  <red>Right: stop" : ""), c -> {
-                if (staff) run(p, "csm event " + (c.isRightClick() ? "stop " : "start ") + e.id());
+                    "Alerts: " + (alerts ? "<green>on" : "<gray>off"),
+                    staff && e.problem() != null ? "<red>" + e.problem() : "",
+                    staff ? "<yellow>Left: start  <red>Right: stop  <aqua>Shift: alerts" : "<yellow>Click to turn alerts on or off"), c -> {
+                if (staff && !c.isShiftClick()) {
+                    run(p, "csm event " + (c.isRightClick() ? "stop " : "start ") + e.id());
+                } else {
+                    plugin.events.toggleSignup(p, e.id());
+                    Bukkit.getScheduler().runTaskLater(plugin, () -> events(p), 3L);
+                }
             });
         }
         back(page, () -> main(p));

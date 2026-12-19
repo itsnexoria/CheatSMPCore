@@ -14,7 +14,7 @@ import java.util.concurrent.ThreadLocalRandom;
 final class Contest extends GameEvent {
     private final BossBar bar = bar();
     private final Map<UUID, Integer> scores = new HashMap<>();
-    private String type;
+    private String type, name, unit;
 
     Contest(CheatSMPPlugin plugin) {
         super(plugin, "contest", "contest");
@@ -22,15 +22,35 @@ final class Contest extends GameEvent {
 
     @Override
     boolean begin() {
-        type = ThreadLocalRandom.current().nextInt(4) == 0 ? "KILL" : "MINE";
+        var types = config().getConfigurationSection("types");
+        int total = 0;
+        if (types != null) for (String key : types.getKeys(false)) total += Math.max(0, types.getInt(key + ".weight", 1));
+        if (total > 0) {
+            int roll = ThreadLocalRandom.current().nextInt(total);
+            for (String key : types.getKeys(false)) {
+                roll -= Math.max(0, types.getInt(key + ".weight", 1));
+                if (roll < 0) {
+                    type = key.toUpperCase(Locale.ROOT);
+                    name = types.getString(key + ".name", key + " contest");
+                    unit = types.getString(key + ".unit", "points");
+                    break;
+                }
+            }
+        } else {
+            // an older events.yml has no types: mining, with an occasional PvP contest
+            boolean pvp = ThreadLocalRandom.current().nextInt(4) == 0;
+            type = pvp ? "KILL" : "MINE";
+            name = pvp ? "PvP contest" : "Mining contest";
+            unit = pvp ? "player kills" : "blocks mined";
+        }
         scores.clear();
-        bar.name(Component.text(type + " contest"));
-        Text.announce(plugin, "contest-start", "type", type, "minutes", config().getInt("duration-seconds", 600) / 60);
+        bar.name(Component.text(name));
+        Text.announce(plugin, "contest-start", "name", name, "unit", unit, "minutes", config().getInt("duration-seconds", 600) / 60);
         return true;
     }
 
     void score(Player p, String kind, int amount) {
-        if (active && kind.equals(type)) scores.merge(p.getUniqueId(), amount, Integer::sum);
+        if (active && kind.equalsIgnoreCase(type)) scores.merge(p.getUniqueId(), amount, Integer::sum);
     }
 
     @Override
@@ -45,7 +65,7 @@ final class Contest extends GameEvent {
         for (int i = 0; i < ranking.size(); i++) {
             var winner = Bukkit.getOfflinePlayer(ranking.get(i).getKey());
             if (plugin.hooks.hasEconomy()) plugin.hooks.deposit(winner, rewards.get(i));
-            Text.broadcast(plugin, "contest-win", "rank", i + 1, "player", winner.getName(), "score", ranking.get(i).getValue());
+            Text.broadcast(plugin, "contest-win", "rank", i + 1, "player", winner.getName(), "score", ranking.get(i).getValue(), "unit", unit);
         }
         stop();
     }

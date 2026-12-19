@@ -51,3 +51,18 @@ contest:
   min-players: 3
   duration-seconds: 600
   rewards: [3000, 1500, 500]
+  # what a contest can be about; "weight" is how often it is picked. Types are the same as quests:
+  # MINE, KILL (players), MOB, FISH, EXPLORE (new chunks), TRADE (items bought or sold), EVENT, BOSS, KOTH, AIRDROP, DUEL
+  types:
+    MINE:    { name: "Mining contest",   unit: "blocks mined",    weight: 4 }
+    KILL:    { name: "PvP contest",      unit: "player kills",    weight: 1 }
+    MOB:     { name: "Mob hunt",         unit: "mobs killed",     weight: 3 }
+    FISH:    { name: "Fishing contest",  unit: "fish caught",     weight: 2 }
+    EXPLORE: { name: "Exploration race", unit: "new chunks",      weight: 2 }
+    TRADE:   { name: "Trading frenzy",   unit: "items traded",    weight: 1 }
+
+# players who opt in (/cevents signup <event> or the Events menu) get a reminder before an event and a
+# title and sound when it starts
+signup:
+  remind-minutes: [5, 1]
+  sound: "entity.experience_orb.pickup"

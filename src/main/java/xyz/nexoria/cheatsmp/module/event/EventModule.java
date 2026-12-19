@@ -7,9 +7,15 @@ import org.bukkit.entity.Player;
 import xyz.nexoria.cheatsmp.CheatSMPPlugin;
 import xyz.nexoria.cheatsmp.util.Text;
 
+import net.kyori.adventure.key.Key;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.title.Title;
+import org.bukkit.NamespacedKey;
+import org.bukkit.entity.Player;
+import org.bukkit.persistence.PersistentDataType;
 import java.io.File;
 import java.io.IOException;
-import java.util.List;
+import java.util.*;
 import java.util.logging.Level;
 
 public final class EventModule {
@@ -96,14 +102,14 @@ public final class EventModule {
         return "unknown event (koth, airdrop, boss, bloodmoon, contest)";
     }
 
-    public record View(String id, String status) {}
+    public record View(String id, String status, String problem) {}
 
     public List<View> views() {
         return events.stream().filter(e -> plugin.enabled(e.module)).map(e -> {
             long interval = e.config().getLong("interval-minutes") * 60;
             String status = e.active() ? "running" : e.problem() != null ? "needs setup" : interval <= 0 ? "staff-started" : e.waited >= interval ? "waiting for players"
                     : "in " + (interval - e.waited + 59) / 60 + "m";
-            return new View(e.id, status);
+            return new View(e.id, status, e.problem());
         }).toList();
     }
 
@@ -119,7 +125,78 @@ public final class EventModule {
     }
 
     public void status(CommandSender to) {
-        views().forEach(v -> to.sendMessage(Text.msg(plugin, "event-status", "event", v.id(), "status", v.status())));
+        boolean staff = to.hasPermission("cheatsmp.admin.events");
+        views().forEach(v -> to.sendMessage(Text.msg(plugin, "event-status", "event", v.id(),
+                "status", v.status() + (staff && v.problem() != null ? " - " + v.problem() : ""))));
+    }
+
+    // ---- signups: opt in to alerts for an event ----
+
+    private NamespacedKey signupKey() {
+        return new NamespacedKey(plugin, "event_signups");
+    }
+
+    public List<String> ids() {
+        return events.stream().map(e -> e.id).toList();
+    }
+
+    public Set<String> signups(Player p) {
+        String raw = p.getPersistentDataContainer().get(signupKey(), PersistentDataType.STRING);
+        return raw == null || raw.isEmpty() ? new HashSet<>() : new HashSet<>(Arrays.asList(raw.split(",")));
+    }
+
+    /** Returns true if the player is signed up afterwards. */
+    public boolean toggleSignup(Player p, String id) {
+        Set<String> set = signups(p);
+        boolean on = set.add(id);
+        if (!on) set.remove(id);
+        p.getPersistentDataContainer().set(signupKey(), PersistentDataType.STRING, String.join(",", set));
+        return on;
+    }
+
+    /** /events signup [event] */
+    public void signupCommand(Player p, String id) {
+        if (id == null) {
+            Set<String> mine = signups(p);
+            Text.send(plugin, p, "event-signup-list", "events", mine.isEmpty() ? "none" : String.join(", ", mine), "all", String.join(", ", ids()));
+            return;
+        }
+        String event = id.toLowerCase(Locale.ROOT);
+        if (!ids().contains(event)) { Text.send(plugin, p, "event-signup-unknown", "all", String.join(", ", ids())); return; }
+        Text.send(plugin, p, toggleSignup(p, event) ? "event-signup-on" : "event-signup-off", "event", event);
+    }
+
+    private void ping(Player p) {
+        String name = plugin.cfg("events").getString("signup.sound", "entity.experience_orb.pickup");
+        if (!name.isEmpty() && Key.parseable(name)) p.playSound(net.kyori.adventure.sound.Sound.sound(Key.key(name), net.kyori.adventure.sound.Sound.Source.MASTER, 1f, 1f));
+    }
+
+    /** Title, sound and a message for everyone signed up, the moment an event starts. */
+    void notifyStart(GameEvent e) {
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            if (!signups(p).contains(e.id)) continue;
+            p.showTitle(Title.title(Component.text(e.id.toUpperCase(Locale.ROOT), net.kyori.adventure.text.format.NamedTextColor.GOLD),
+                    Component.text("is starting now", net.kyori.adventure.text.format.NamedTextColor.GRAY)));
+            Text.send(plugin, p, "event-signup-start", "event", e.id);
+            ping(p);
+        }
+    }
+
+    private final Map<String, Long> reminded = new HashMap<>();
+
+    /** Once a minute: remind signed-up players before a scheduled event. */
+    public void tickMinute() {
+        List<Integer> marks = plugin.cfg("events").getIntegerList("signup.remind-minutes");
+        if (marks.isEmpty()) return;
+        upcoming().forEach((id, left) -> {
+            if (!marks.contains((int) (long) left) || Objects.equals(reminded.get(id), left)) return;
+            reminded.put(id, left);
+            for (Player p : Bukkit.getOnlinePlayers()) {
+                if (!signups(p).contains(id)) continue;
+                Text.send(plugin, p, "event-signup-reminder", "event", id, "minutes", left);
+                ping(p);
+            }
+        });
     }
 
     public void stopAll() {
